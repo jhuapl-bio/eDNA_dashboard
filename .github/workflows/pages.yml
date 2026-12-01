@@ -8,6 +8,10 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  # Twice a week: keeps pre-reading Wilderlab public reports until all are done (and keeps
+  # the report cache from expiring — GitHub drops caches unused for 7 days).
+  schedule:
+    - cron: "23 7 * * 1,4"
 
 permissions:
   contents: read
@@ -36,6 +40,31 @@ jobs:
         # not committed. If ODE is unreachable the report is built without it.
         continue-on-error: true
         run: python ode_client.py --cache "" catalog -o "$RUNNER_TEMP/ode_catalog.json"
+      - name: Restore Wilderlab public report cache
+        uses: actions/cache/restore@v4
+        with:
+          path: data/wilder_cache/public
+          key: wilder-public-${{ github.run_id }}
+          restore-keys: wilder-public-
+      - name: Pre-read Wilderlab public reports
+        # Reads each catalog report from Wilderlab's public store (S3, no key) and keeps only the
+        # parsed taxon table + sample info (a few kB each). Time-limited: a run continues where the
+        # last one stopped, so the first few runs fill the cache and later ones only add new reports.
+        continue-on-error: true
+        timeout-minutes: 50
+        env: { EDNA_LOG_FILE: "-" }
+        run: python wilder_client.py public prefetch --workers 8 --time-budget 2400
+      - name: Save Wilderlab public report cache
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: data/wilder_cache/public
+          key: wilder-public-${{ github.run_id }}
+      - name: Publish pre-read Wilderlab reports
+        # _site/wilder_public/<key>.json + index.json: the page fetches these from its own origin,
+        # so public samples import in one click (no bridge). CC BY-NC 4.0 — © Wilderlab NZ Ltd.
+        env: { EDNA_LOG_FILE: "-" }
+        run: python wilder_client.py public prefetch --mirror _site/wilder_public
       - name: Build example report
         # The committed Wilderlab Explore catalog (data/wilder_public_catalog.json; refresh with
         # `wilder_client.py public catalog --import`) gives the Wilderlab dialog its public-sample
@@ -47,7 +76,7 @@ jobs:
           mkdir -p _site
           python build_mbon_html.py --example --validate
           python build_mbon_html.py --example --ode-no-store --ode-catalog "$RUNNER_TEMP/ode_catalog.json" \
-            --wilder-public-catalog data/wilder_public_catalog.json \
+            --wilder-public-catalog data/wilder_public_catalog.json --wilder-public-mirror _site/wilder_public \
             -o _site/example_report.html
       - name: Add extra pages
         run: |

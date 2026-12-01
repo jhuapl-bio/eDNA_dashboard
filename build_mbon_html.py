@@ -3723,6 +3723,7 @@ def _attach_wilder_demo(payload):
 
 
 WILDER_PUBLIC_CATALOG = ec.DATA_DIR / 'wilder_public_catalog.json'   # set in main(); None = don't embed
+WILDER_PUBLIC_MIRROR = None     # (dir, url base) of a `wilder_client.py public prefetch --mirror` folder; set in main()
 
 
 def _attach_wilder_public(payload):
@@ -3744,6 +3745,28 @@ def _attach_wilder_public(payload):
                  cat.get('capturedAt', '?'))
     except Exception as e:      # noqa: BLE001
         log.warning("Wilderlab public catalog: %s skipped (%s)", path, e)
+    return _attach_wilder_mirror(payload)
+
+
+def _attach_wilder_mirror(payload):
+    """payload['wilderPublicMirror'] = {base, keys}: public reports pre-read into a folder
+    published next to the report (GitHub Pages), so the Wilderlab dialog imports them
+    without a bridge."""
+    if not WILDER_PUBLIC_MIRROR:
+        return payload
+    d, base = WILDER_PUBLIC_MIRROR
+    idx = Path(d) / 'index.json'
+    if not idx.is_file():
+        log.warning("Wilderlab public mirror: no %s — skipped", idx)
+        return payload
+    try:
+        m = json.loads(idx.read_text(encoding='utf-8'))
+        payload = dict(payload)
+        payload['wilderPublicMirror'] = {'base': base, 'keys': list(m.get('keys') or []),
+                                         'builtAt': m.get('builtAt'), 'license': m.get('license')}
+        log.info("Wilderlab public mirror: %d reports at %s", len(m.get('keys') or []), base)
+    except Exception as e:      # noqa: BLE001
+        log.warning("Wilderlab public mirror: %s skipped (%s)", idx, e)
     return payload
 
 
@@ -4160,6 +4183,9 @@ def build_parser():
                         "when it exists)")
     p.add_argument('--no-wilder-public-catalog', action='store_true',
                    help="don't embed the Wilderlab public catalog")
+    p.add_argument('--wilder-public-mirror', default=None, metavar='DIR',
+                   help="folder written by `wilder_client.py public prefetch --mirror DIR`, published next to "
+                        "the report (e.g. _site/wilder_public): the page imports those public reports itself")
     p.add_argument('--wilder-demo', action='store_true',
                    help="embed the synthetic Wilderlab account so the report's Wilderlab dialog works "
                         "without a bridge (demo reports only)")
@@ -4202,7 +4228,7 @@ def _resolve_projects_root(path, given):
 def main(argv=None):
     global DATA_DIR, DATA_PROJECTS, MANIFEST, MANIFEST_EXCLUSIVE, ONLY_PROJECTS, ONLY_RUNS
     global SKIP_MANIFEST_RUNS, SKIP_FOLDERS, SKIP_WILDER02_ONLY
-    global STATION_METADATA_FILE, STATION_METADATA_GLOBS, ICONS_DIR, ODE_CATALOG, ODE_PERSIST, FULL_ROWS, WILDER_DEMO, WILDER_PUBLIC_CATALOG
+    global STATION_METADATA_FILE, STATION_METADATA_GLOBS, ICONS_DIR, ODE_CATALOG, ODE_PERSIST, FULL_ROWS, WILDER_DEMO, WILDER_PUBLIC_CATALOG, WILDER_PUBLIC_MIRROR
     args = build_parser().parse_args(argv)
     ec.setup_logging("build_mbon_html", args.log_level, args.log_file, args.quiet)
     ec.load_dotenv_if_present()
@@ -4248,6 +4274,10 @@ def main(argv=None):
         WILDER_PUBLIC_CATALOG = (None if args.no_wilder_public_catalog else
                                  ec.resolve_path(args.wilder_public_catalog) if args.wilder_public_catalog
                                  else ec.DATA_DIR / 'wilder_public_catalog.json')
+        WILDER_PUBLIC_MIRROR = None
+        if getattr(args, 'wilder_public_mirror', None):
+            _md = ec.resolve_path(args.wilder_public_mirror)
+            WILDER_PUBLIC_MIRROR = (_md, os.path.relpath(_md, Path(output).parent).replace(os.sep, '/').rstrip('/') + '/')
         FULL_ROWS = bool(args.full_rows)
         ODE_CATALOG = (None if args.no_ode_catalog else
                        ec.resolve_path(args.ode_catalog) if args.ode_catalog else ec.DATA_DIR / 'ode_catalog.json')

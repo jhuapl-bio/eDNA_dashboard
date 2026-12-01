@@ -17802,6 +17802,7 @@
       : { cls: "ok", txt: "Live · local bridge", tip: "wilder_client.py serve at " + c.url + " — signs requests to the Wilderlab API with your keys" };
     if (c.mode === "locked") return { cls: "warn", txt: "Bridge needs its token", tip: "A Wilderlab bridge is running at " + c.url + " but this page hasn't given it the token yet" };
     if (c.mode === "demo") return { cls: "warn", txt: "Demo account · in this report", tip: "No bridge running — using the synthetic account embedded in this demo report" };
+    if (wlxPubMirror()) return { cls: "warn", txt: "No bridge · public reports on this site", tip: "No Wilderlab bridge answered on 127.0.0.1:5052 — public samples marked ⚡ still import in one click (pre-read by this site's build); your own jobs need the bridge" };
     return { cls: "bad", txt: "Offline", tip: "No Wilderlab bridge answered on 127.0.0.1:5052" };
   }
   function wlxPaintConn() {
@@ -18090,6 +18091,7 @@
     if (t.id === "wlp-analysis") { WLX.pub.f.analysis = t.value; wlxPubList(); return; }
     if (t.id === "wlp-kind") { WLX.pub.f.kind = t.value; wlxPubList(); return; }
     if (t.id === "wlp-gold") { WLX.pub.f.gold = t.checked; wlxPubList(); return; }
+    if (t.id === "wlp-ready") { WLX.pub.f.ready = t.checked; wlxPubList(); return; }
     if (t.id === "wlp-inview") { WLX.pub.f.inView = t.checked; wlxPubList(); return; }
     if (t.id === "wlp-quick") { WLX.pub.quick = t.checked; return; }
     if (t.id === "wlx-save") { WLX.save = t.checked; return; }
@@ -18389,7 +18391,7 @@
     var icon = J.state === "running" ? '<span class="odex-spin lg"></span>' : '<span class="odex-big ' + (J.state === "done" ? "ok" : J.state === "cancelled" ? "info" : "bad") + '">' + (J.state === "done" ? "✓" : J.state === "cancelled" ? "–" : "✕") + "</span>";
     var ttl = J.state === "running" ? "Importing " + J.name : J.state === "done" ? "Imported " + J.name : J.state === "cancelled" ? "Import cancelled" : "Import failed";
     var html = '<div class="odex-ih ' + J.state + '">' + icon + '<div><div class="t">' + wlxEsc(ttl) + '</div><div class="msg">' + wlxEsc(J.message || "") + "</div>" +
-      '<div class="via">' + (J.public ? (J.via === "demo" ? "synthetic public reports in this report" : J.via === "files" ? "public report files added on this page" : "public reports read by the local bridge (no key)") :
+      '<div class="via">' + (J.public ? (J.via === "demo" ? "synthetic public reports in this report" : J.via === "files" ? "public report files added on this page" : J.via === "site" ? "public reports pre-read by this site’s build (no bridge)" : J.via === "site+files" ? "public reports from this site and from files" : "public reports read by the local bridge (no key)") :
         J.via === "demo" ? "synthetic demo account in this report" : J.via === "demo-bridge" ? "demo account via the local bridge" : "via the local bridge (your API keys never reach this page)") +
       (J.public ? "" : " · " + (J.subset ? J.uids.length + " selected sample(s)" : "all samples")) + " · project <b>" + wlxEsc(J.project) + "</b></div></div></div>" +
       '<div class="odex-ibar' + (J.state === "error" ? " bad" : J.state === "done" ? " ok" : "") + '"><i style="width:' + wlxOverall().toFixed(1) + '%"></i></div>' +
@@ -18698,6 +18700,7 @@
       if (e.lat == null || e.lon == null) return false;
       if (f.analysis && e.analysis !== f.analysis) return false;
       if (f.gold && !e.gold) return false;
+      if (f.ready && !wlxPubOnSite(e)) return false;
       if (f.kind && e.kind !== f.kind) return false;
       if (q && (e.id + " " + e.reference).toLowerCase().indexOf(q) < 0) return false;
       if (b && !b.contains([e.lat, e.lon])) return false;
@@ -18727,7 +18730,8 @@
     body.innerHTML = head +
       '<div class="odex-note' + (P.cat.demo ? " warn" : "") + '">' + (P.cat.demo ? "🧪 <b>Demo</b> — synthetic public samples. " : "") +
         "<b>" + fmt(P.cat.samples.length) + "</b> public samples &amp; batches shared by Wilderlab customers on the <a href=\"https://wilderlab.co/explore\" target=\"_blank\" rel=\"noopener\">Explore map</a>" +
-        (P.cat.capturedAt ? " (catalog " + wlxEsc(String(P.cat.capturedAt).slice(0, 10)) + ")" : "") + ". No API key needed. Reports are " + wlxEsc(WL_PUBLIC_LICENSE.split(" — ")[0]) + ".</div>" +
+        (P.cat.capturedAt ? " (catalog " + wlxEsc(String(P.cat.capturedAt).slice(0, 10)) + ")" : "") + ". No API key needed. Reports are " + wlxEsc(WL_PUBLIC_LICENSE.split(" — ")[0]) + "." +
+        (wlxPubMirror() && !wlxPubBridge() ? " <b>⚡ " + fmt(P.cat.samples.filter(wlxPubOnSite).length) + "</b> of them are ready on this site (one-click import)." : "") + "</div>" +
       '<div class="wlp-grid"><div><div id="wlp-map" class="odex-map wlp-map"></div>' +
         '<div class="odex-maphint">Zoom to an area, then tick samples in the list or click their dots. <span class="wlp-leg"><i class="g"></i>gold standard (6 replicates) <i class="s"></i>sample / batch <i class="x"></i>selected</span></div></div>' +
       '<div><div class="odex-sfilt"><input type="search" id="wlp-q" placeholder="Sample / batch number or reference…" value="' + wlxEsc(P.f.q) + '">' +
@@ -18735,6 +18739,7 @@
         '<select id="wlp-kind"><option value="">Samples + batches</option><option value="sample"' + (P.f.kind === "sample" ? " selected" : "") + '>Single samples</option><option value="batch"' + (P.f.kind === "batch" ? " selected" : "") + ">Batches</option></select></div>" +
         '<div class="odex-sacts"><label class="odex-opt"><input type="checkbox" id="wlp-inview"' + (P.f.inView ? " checked" : "") + '> only in map view</label>' +
           '<label class="odex-opt"><input type="checkbox" id="wlp-gold"' + (P.f.gold ? " checked" : "") + "> gold standard only</label>" +
+          (wlxPubMirror() ? '<label class="odex-opt" title="Reports already read by this site’s build — they import in one click"><input type="checkbox" id="wlp-ready"' + (P.f.ready ? " checked" : "") + "> ⚡ ready on this site</label>" : "") +
           '<span class="sp" style="flex:1"></span><button type="button" class="odex-btn sm" data-act="wlp-selview">Select listed</button><button type="button" class="odex-btn sm" data-act="wlp-clear">Clear</button></div>' +
         '<div class="odex-slist wlp-list" id="wlp-list"></div></div></div>';
     wlxPubFoot();
@@ -18762,7 +18767,7 @@
         '<span class="sd">' + wlxEsc(e.analysis || "–") + "</span>" +
         '<span class="ss" title="' + wlxEsc(e.reference) + '">' + wlxEsc(e.reference || (e.lat.toFixed(4) + ", " + e.lon.toFixed(4))) + "</span>" +
         '<span class="sa">' + (e.reps > 1 ? '<span class="odex-tag">' + e.reps + " reps</span>" : "") + (e.gold ? '<span class="odex-tag ok">gold</span>' : "") +
-        (loaded ? '<span class="odex-tag in">in report</span>' : "") + "</span></div>";
+        (loaded ? '<span class="odex-tag in">in report</span>' : "") + (!wlxPubBridge() && wlxPubOnSite(e) ? '<span class="odex-tag ok" title="Ready on this site — imports in one click">⚡</span>' : "") + "</span></div>";
     }).join("") + (list.length > cap ? '<div class="odex-more">… ' + fmt(list.length - cap) + " more — zoom in or filter</div>" : "") +
       (!list.length ? '<div class="odex-more">No public sample here — zoom out, move the map or clear the filters.</div>' : "");
     var hint = document.querySelector("#wlx-body .wlp-count"); if (hint) hint.textContent = fmt(list.length);
@@ -18810,7 +18815,8 @@
     var body = document.getElementById("wlx-body"), p = WLX.prev, c = WLX.conn || {}, ents = p.entries || [];
     wlxDestroyMap(); wlxPubDestroyMap();
     var b = wlxPubBridge(), demoData = c.mode === "demo" ? wlxDemoData() : null, canDemo = !!(demoData && demoData.publicReports);
-    var files = !b && !canDemo, got = WLX.pub.got, nGot = ents.filter(function (e) { return got[e.report]; }).length;
+    var files = !b && !canDemo, got = WLX.pub.got, nGot = ents.filter(function (e) { return got[e.report] || wlxPubOnSite(e); }).length;
+    var nSite = ents.filter(function (e) { return !got[e.report] && wlxPubOnSite(e); }).length, missing = ents.filter(function (e) { return !got[e.report] && !wlxPubOnSite(e); });
     var can = !!b || canDemo || nGot > 0;
     var an = {}; ents.forEach(function (e) { an[e.analysis || "?"] = (an[e.analysis || "?"] || 0) + 1; });
     var html = '<div class="odex-ph"><div><div class="n">' + ents.length + " public report" + (ents.length === 1 ? "" : "s") + '</div><div class="i">' +
@@ -18820,7 +18826,9 @@
       '<div class="odex-note">Reports are ' + wlxEsc(WL_PUBLIC_LICENSE) + " — the attribution is kept on the layer; non-commercial use only.</div>";
     if (b) html += '<div class="odex-note">Read by the local bridge at <code>' + wlxEsc(b.url) + "</code> — no API key needed. Each report is 15–30 MB; the bridge reads only its last few MB and caches the results, so a first import takes a few seconds per report.</div>";
     else if (canDemo) html += '<div class="odex-note warn">🧪 Demo: the synthetic reports are embedded in this report.</div>';
-    else html += '<div class="wlp-drop" id="wlp-drop"><b>Add the reports here</b> — Wilderlab’s report store doesn’t let web pages read it, so fetch each one yourself:' +
+    else if (!missing.length) html += '<div class="odex-note ok">⚡ ' + (nSite === ents.length ? (ents.length === 1 ? "This report is" : "All " + ents.length + " reports are") + " ready on this site" :
+        nSite + " report" + (nSite === 1 ? " is" : "s are") + " ready on this site and " + (ents.length - nSite) + " added from files") + " — import in one click.</div>";
+    else html += '<div class="wlp-drop" id="wlp-drop"><b>' + (nSite ? nSite + " of " + ents.length + " are ready on this site; add the other " + missing.length + " here" : "Add the reports here") + "</b> — Wilderlab’s report store doesn’t let web pages read it, so fetch " + (nSite ? "those" : "each one") + " yourself:" +
       '<ol><li>Click <b>report ↗</b> next to each sample below.</li>' +
       '<li>In the report, click <b>CSV</b> above the <i>Taxon Results</i> table (small; saves <code>&lt;number&gt;_taxon_results.csv</code>) — or save the whole page (.html, 15–50 MB; also keeps date, environment and volume).</li>' +
       '<li>Drop the files anywhere on this window, or <label>choose files<input type="file" id="wlp-files" multiple accept=".html,.htm,.csv,.tsv,.txt" hidden></label>.</li></ol>' +
@@ -18831,7 +18839,8 @@
         var loaded = wlxPubLoaded(e);
         return '<div class="odex-srow wlp-row"><span></span><span class="sn">' + (e.kind === "batch" ? "Batch " : "Sample ") + wlxEsc(e.id) + "</span>" +
           '<span class="sd">' + wlxEsc(e.analysis || "–") + "</span>" + '<span class="ss" title="' + wlxEsc(e.reference) + '">' + wlxEsc(e.reference || (e.lat.toFixed(4) + ", " + e.lon.toFixed(4))) + "</span>" +
-          '<span class="sa">' + (loaded ? '<span class="odex-tag in">in report</span>' : "") + (files && got[e.report] ? '<span class="odex-tag ok" title="' + wlxEsc(got[e.report].name) + '">✓ received</span>' : "") + '<a class="odex-tag" href="' + wlxEsc(((WLX.pub.cat || {}).reportBase || WL_PUBLIC_BASE) + e.report + ".html") + '" target="_blank" rel="noopener">report ↗</a></span></div>'; }).join("") + "</div>" +
+          '<span class="sa">' + (loaded ? '<span class="odex-tag in">in report</span>' : "") + (files && got[e.report] ? '<span class="odex-tag ok" title="' + wlxEsc(got[e.report].name) + '">✓ received</span>' :
+            files && wlxPubOnSite(e) ? '<span class="odex-tag ok" title="Read by this site’s build">⚡ on this site</span>' : "") + '<a class="odex-tag" href="' + wlxEsc(((WLX.pub.cat || {}).reportBase || WL_PUBLIC_BASE) + e.report + ".html") + '" target="_blank" rel="noopener">report ↗</a></span></div>'; }).join("") + "</div>" +
       '<div class="wlx-opts"><label class="odex-hp">Project in this report <input type="text" id="wlx-proj" value="' + wlxEsc(WLX.project) + '" spellcheck="false"></label>' +
         (b ? '<label class="odex-opt"><input type="checkbox" id="wlp-quick"' + (WLX.pub.quick ? " checked" : "") + "> quick: taxon tables only (skips date, environment and volume; reads about a third as much)</label>" : "") +
         (c.mode === "bridge" && !c.demo && c.info && c.info.store !== false ?
@@ -18845,7 +18854,7 @@
       (WLX.project ? "<span>→ project <b>" + wlxEsc(WLX.project) + "</b></span>" : '<span class="odex-warn">name the project</span>') + "</span>" +
       (b || canDemo ? "" : '<button type="button" class="odex-btn" data-act="retryconn">↻ Look for the bridge again</button>') +
       '<button type="button" class="odex-btn pri" data-act="import" data-can="' + (can ? 1 : 0) + '"' + (can && WLX.project ? "" : " disabled") + ">Import " +
-        (files ? nGot + (nGot < ents.length ? " of " + ents.length : "") : ents.length) + " report" + ((files ? nGot : ents.length) === 1 ? "" : "s") + " ›</button>");
+        (files ? nGot + (nGot < ents.length ? " of " + ents.length : "") : ents.length) + " report" + ((files && nGot < ents.length ? ents.length : files ? nGot : ents.length) === 1 ? "" : "s") + " ›</button>");
     foot.querySelector('[data-act="back"]').addEventListener("click", function () { WLX.view = "jobs"; wlxRender(); });
     foot.querySelector('[data-act="import"]').addEventListener("click", wlxStartPublicImport);
     var rc = foot.querySelector('[data-act="retryconn"]');
@@ -18871,16 +18880,33 @@
       }, 30);
     };
     if (!b && wlxPubFilesMode()) {
-      var got = WLX.pub.got, rs = {}, have = ents.filter(function (e) { return got[e.report]; });
-      J.via = "files"; J.name = have.length + " public report" + (have.length === 1 ? "" : "s");
-      wlxStep("lookup", { label: "Reports added to this page", state: "done", detail: have.length + " of " + ents.length });
-      have.forEach(function (e) { rs[e.report] = got[e.report].report;
-        wlxStep("pub_" + e.report, { label: "Report · " + e.kind + " " + e.id, state: "done", detail: got[e.report].name + " · " + (((rs[e.report].taxa || {}).rows) || []).length + " taxa" }); });
-      setTimeout(function () {
+      var got = WLX.pub.got, rs = {}, mir = wlxPubMirror(), have = ents.filter(function (e) { return got[e.report] || wlxPubOnSite(e); });
+      var fromSite = have.filter(function (e) { return !got[e.report]; });
+      J.via = fromSite.length ? (fromSite.length === have.length ? "site" : "site+files") : "files";
+      J.name = have.length + " public report" + (have.length === 1 ? "" : "s");
+      wlxStep("lookup", { label: "Find the reports", state: "done", detail: have.length + " of " + ents.length +
+        (fromSite.length ? " · " + fromSite.length + " on this site" : "") + (have.length - fromSite.length ? " · " + (have.length - fromSite.length) + " from files" : "") });
+      have.forEach(function (e) {
+        var g = got[e.report];
+        if (g) { rs[e.report] = g.report; wlxStep("pub_" + e.report, { label: "Report · " + e.kind + " " + e.id, state: "done", detail: g.name + " · " + (((g.report.taxa || {}).rows) || []).length + " taxa" }); }
+        else wlxStep("pub_" + e.report, { label: "Report · " + e.kind + " " + e.id });
+      });
+      var q = fromSite.slice(), failed = null;
+      var worker = function () {
+        if (failed || J.state !== "running" || !q.length) return Promise.resolve();
+        var e = q.shift();
+        wlxStep("pub_" + e.report, { state: "running" });
+        return odexJSON(mir.base + e.report + ".json", {}, 60000).then(function (r) {
+          rs[e.report] = r;
+          wlxStep("pub_" + e.report, { state: "done", detail: "this site · " + (((r.taxa || {}).rows) || []).length + " taxa · " + ((r.info || {})["Collected on"] || "?") });
+        }, function (err) { failed = err; wlxStep("pub_" + e.report, { state: "error", detail: String(err && err.message || err) }); }).then(worker);
+      };
+      Promise.all([worker(), worker(), worker(), worker()]).then(function () {
         if (J.state !== "running") return;
+        if (failed) { wlxFail(odexErr("couldn’t load a report from this site (" + (failed.message || failed) + ")", failed.status || 0)); return; }
         have.forEach(function (e) { delete got[e.report]; }); WLX.pub.dropMsg = [];
         finish(wlxPublicPayload(have, rs, J.project));
-      }, 60);
+      });
       return;
     }
     if (!b) {
@@ -18932,6 +18958,15 @@
   function wlxDropKey(name) { return "file:" + odexHash(String(name)) + odexHash(String(name).split("").reverse().join("")); }
   // public reports dropped / chosen while a public selection is previewed without a bridge
   WLX.pub.got = {};        // report key -> { report, name }
+  // public reports pre-read into a folder next to this page (`wilder_client.py public prefetch --mirror`,
+  // run by the GitHub Pages build): fetched from this page's own origin, so no bridge / CORS needed
+  function wlxPubMirror() {
+    var m = (window.mbonData || {}).wilderPublicMirror;
+    if (!m || !Array.isArray(m.keys) || !m.keys.length || !/^https?:$/.test(location.protocol)) return null;
+    if (!m._set) { m._set = {}; m.keys.forEach(function (k) { m._set[k] = 1; }); }
+    return m;
+  }
+  function wlxPubOnSite(e) { var m = wlxPubMirror(); return !!(m && e && m._set[e.report]); }
   function wlxPubFilesMode() {
     var c = WLX.conn || {}, d = c.mode === "demo" ? wlxDemoData() : null;
     return !wlxPubBridge() && !(d && d.publicReports);

@@ -263,3 +263,46 @@ def test_unlabelled_panel_line_after_coordinates():
             'Other</p>\n</div>\n</div>\n</div>\n')
     r = wc.parse_public_report(html)
     assert r["info"]["Co-ordinates"] == "-30.200747, 153.155283" and r["info"]["Assay panel"] == "Other"
+
+
+def test_prefetch_and_mirror_for_static_site(catalog, tmp_path):
+    import io
+    srv = _RangeServer({"aaaaaaaaaaaaaaa1.html": single().encode(), "bbbbbbbbbbbbbbb2.html": batch().encode()})
+    try:
+        pr = wc.PublicReports(base=srv.base, cache_dir=tmp_path / "cache")
+        st = wc.prefetch_public(catalog, pr, workers=2, out=io.StringIO())
+        assert (st["fetched"], st["failed"], st["aborted"]) == (2, 1, False)     # ccc…3 isn't served
+        failed = json.loads((tmp_path / "cache" / "public" / "_failed.json").read_text())
+        assert list(failed) == ["ccccccccccccccc3"]
+        st2 = wc.prefetch_public(catalog, pr, workers=2, out=io.StringIO())       # cached + recently failed: nothing to do
+        assert (st2["missing"], st2["fetched"]) == (0, 0)
+    finally:
+        srv.close()
+    site = tmp_path / "_site"
+    keys = wc.export_public_mirror(catalog, pr, site / "wilder_public")
+    assert keys == ["aaaaaaaaaaaaaaa1", "bbbbbbbbbbbbbbb2"]
+    rep = json.loads((site / "wilder_public" / "bbbbbbbbbbbbbbb2.json").read_text())
+    assert set(rep) == set(wc.MIRROR_FIELDS) and rep["taxa"]["samples"] == ["1001", "1002"]
+    idx = json.loads((site / "wilder_public" / "index.json").read_text())
+    assert idx["keys"] == keys and "CC BY-NC" in idx["license"]
+    B = pytest.importorskip("build_mbon_html")
+    old = B.WILDER_PUBLIC_MIRROR
+    try:
+        B.WILDER_PUBLIC_MIRROR = (site / "wilder_public", "wilder_public/")
+        m = B._attach_wilder_mirror({})["wilderPublicMirror"]
+        assert m["base"] == "wilder_public/" and m["keys"] == keys
+    finally:
+        B.WILDER_PUBLIC_MIRROR = old
+
+
+def test_prefetch_stops_without_marking_when_nothing_works(tmp_path):
+    import io
+    cat = {"samples": [{"report": f"{i:016x}", "kind": "sample", "id": str(i)} for i in range(30)]}
+    srv = _RangeServer({})
+    try:
+        pr = wc.PublicReports(base=srv.base, cache_dir=tmp_path / "cache")
+        st = wc.prefetch_public(cat, pr, workers=1, out=io.StringIO())
+    finally:
+        srv.close()
+    assert st["aborted"] and st["fetched"] == 0 and st["failed"] < 30
+    assert json.loads((tmp_path / "cache" / "public" / "_failed.json").read_text()) == {}

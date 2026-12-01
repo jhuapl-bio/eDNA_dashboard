@@ -92,17 +92,36 @@ layers as API jobs. Public layers are labelled with their licence and report lin
    in hand (typically 6–15 MB per report), and caches the parsed result (a few kB) in
    `data/wilder_cache/public/`. Or download them yourself and drop them on the report.
 
-**On the website (GitHub Pages) or any copy without a bridge:** the catalog snapshot is
-committed (`data/wilder_public_catalog.json` is the one file under `data/` that isn't
-git-ignored) and embedded by the Pages build, so the public map and selection work there.
-After *Preview & import*, the dialog lists each selected report with a *report ↗* link and
-a drop zone: open each report, click **CSV** above its *Taxon Results* table (saves
-`<number>_taxon_results.csv`, a few kB) or save the whole page (.html — also keeps the
-collection date, environment and volume), and drop the files on the dialog or use
-*choose files*. Each file is matched to its selected sample (✓ received), and *Import*
-builds one layer from the received ones, with coordinates from the catalog. Files that
-don't belong to the selection are listed and skipped. Imports on the website stay in the
-visitor's browser only.
+**On the website (GitHub Pages) — no bridge needed.** The Pages build does the bridge's
+work ahead of time. The catalog snapshot is committed (`data/wilder_public_catalog.json`,
+the one file under `data/` that isn't git-ignored), and the workflow runs
+
+```bash
+python wilder_client.py public prefetch --workers 8 --time-budget 2400   # read + cache new reports
+python wilder_client.py public prefetch --mirror _site/wilder_public     # publish the cache
+```
+
+`prefetch` reads each catalog report from Wilderlab's public store and caches only the parsed
+taxon table and sample information (a few kB per report) in `data/wilder_cache/public/`,
+which the workflow keeps between runs (`actions/cache`). Each run stops starting new reports
+after 40 minutes and the next run continues, so the first runs fill the cache and later ones
+only read reports added to the catalog. Reports that fail are retried after 7 days. If the
+first 20 all fail (store unreachable), it stops without marking any. The workflow also runs
+twice a week, which keeps filling and stops the cache expiring. `--mirror` writes
+`<key>.json` + `index.json` + a licence README. `build_mbon_html.py --wilder-public-mirror
+_site/wilder_public` tells the page where they are. The page fetches them from its own
+address, so there's no CORS problem. Republished under the reports' licence:
+CC BY-NC 4.0, © Wilderlab NZ Ltd, non-commercial.
+
+In the dialog, reports that are ready on the site show **⚡** (there's a *⚡ ready on this
+site* filter), and the connection chip reads *No bridge · public reports on this site*.
+Selecting only ⚡ reports makes *Import* a single click. For any that aren't mirrored yet,
+the preview shows a drop zone: open the report (*report ↗*), click **CSV** above its
+*Taxon Results* table (`<number>_taxon_results.csv`) or save the whole page (.html), and
+drop the files on the dialog or use *choose files*. Each file is matched to its selected
+sample (✓ received), and one layer is built from everything, with coordinates from the
+catalog. Imports on the website stay in the visitor's browser only. Your own jobs
+(*🔑 My jobs*) still need the local bridge: those results are private.
 
 **In the report:** *🧬 Import from Wilderlab* → *🌏 Public samples (Explore)*
 (`report.html#wilder=public` opens it there). The map shows every public sample
