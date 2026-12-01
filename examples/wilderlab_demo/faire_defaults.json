@@ -1,0 +1,27 @@
+{
+  "_about": "FAIRe values the Wilderlab API doesn't carry, for the synthetic demo project (see wilder_client.py faire-defaults).",
+  "project": {
+    "project_name": "Wilderlab API demo: coastal bays (synthetic)",
+    "institution": "Example Institute (synthetic)",
+    "study_factor": "estuarine to marine gradient; spring vs late summer",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "rightsHolder": "Example Institute",
+    "accessRights": "No Rights Reserved",
+    "expedition_id": "DEMO-2026",
+    "target_gene": "12S rRNA | 16S rRNA | COI | 18S rRNA",
+    "platform": "ILLUMINA"
+  },
+  "sample": {
+    "geo_loc_name": "USA: Mid-Atlantic coastal bays (synthetic demo)",
+    "samp_collect_method": "surface grab sample filtered on site",
+    "samp_collect_device": "syringe and enclosed filter capsule",
+    "samp_store_sol": "none",
+    "samp_store_temp": "-20",
+    "filter_material": "polyethersulfone",
+    "size_frac": "5 µm",
+    "env_local_scale": "coastal water body [ENVO:02000049]",
+    "habitat_natural_artificial_0_1": "0"
+  },
+  "experimentRun": {},
+  "environment_map": {}
+}

@@ -1,0 +1,267 @@
+"HID","UID","TaxID","Rank","Name","CommonName","Group","Count"
+1,640101,55118,"species","Brevoortia tyrannus","Atlantic menhaden","Fish",18250
+2,640101,8096,"species","Menidia menidia","Atlantic silverside","Fish",1631
+3,640101,8257,"species","Paralichthys dentatus","Summer flounder","Fish",1312
+4,640101,8167,"species","Pomatomus saltatrix","Bluefish","Fish",3414
+5,640101,29154,"species","Micropogonias undulatus","Atlantic croaker","Fish",2379
+6,640101,34773,"species","Alosa pseudoharengus","Alewife","Fish",387
+7,640101,9742,"species","Phocoena phocoena","Harbor porpoise","Mammals",258
+8,640101,8853,"species","Branta canadensis","Canada goose","Birds",115
+9,640101,136180,"species","Acartia tonsa","Copepod","Crustaceans",36067
+10,640101,463189,"species","Centropages typicus","Copepod","Crustaceans",2742
+11,640101,124140,"species","Penilia avirostris","Water flea","Crustaceans",2143
+12,640101,6550,"species","Mytilus edulis","Blue mussel","Molluscs",1972
+13,640101,6145,"species","Aurelia aurita","Moon jelly","Cnidarians",797
+14,640101,27923,"species","Mnemiopsis leidyi","American comb jelly","Other",932
+15,640101,38833,"species","Micromonas pusilla","Green alga","Green algae",4650
+16,640101,41875,"species","Bathycoccus prasinos","Green alga","Green algae",1977
+17,640101,2843,"species","Skeletonema costatum","Diatom","Diatoms",4141
+18,640101,35128,"species","Thalassiosira pseudonana","Diatom","Diatoms",2544
+19,640101,91000037,"genus","Alosa","River herrings","Fish",29
+20,640102,55118,"species","Brevoortia tyrannus","Atlantic menhaden","Fish",7010
+21,640102,34816,"species","Morone saxatilis","Striped bass","Fish",401
+22,640102,8257,"species","Paralichthys dentatus","Summer flounder","Fish",3042
+23,640102,8167,"species","Pomatomus saltatrix","Bluefish","Fish",1289
+24,640102,29154,"species","Micropogonias undulatus","Atlantic croaker","Fish",1000
+25,640102,8078,"species","Fundulus heteroclitus","Mummichog","Fish",275
+26,640102,9739,"species","Tursiops truncatus","Common bottlenose dolphin","Mammals",942
+27,640102,9742,"species","Phocoena phocoena","Harbor porpoise","Mammals",277
+28,640102,8853,"species","Branta canadensis","Canada goose","Birds",55
+29,640102,136180,"species","Acartia tonsa","Copepod","Crustaceans",13167
+30,640102,463189,"species","Centropages typicus","Copepod","Crustaceans",11504
+31,640102,6550,"species","Mytilus edulis","Blue mussel","Molluscs",565
+32,640102,6145,"species","Aurelia aurita","Moon jelly","Cnidarians",966
+33,640102,27923,"species","Mnemiopsis leidyi","American comb jelly","Other",1546
+34,640102,38833,"species","Micromonas pusilla","Green alga","Green algae",7118
+35,640102,41875,"species","Bathycoccus prasinos","Green alga","Green algae",1855
+36,640102,2843,"species","Skeletonema costatum","Diatom","Diatoms",5657
+37,640102,35128,"species","Thalassiosira pseudonana","Diatom","Diatoms",2055
+38,640102,91000037,"genus","Alosa","River herrings","Fish",148
+39,640103,224718,"species","Anchoa mitchilli","Bay anchovy","Fish",7936
+40,640103,55118,"species","Brevoortia tyrannus","Atlantic menhaden","Fish",6131
+41,640103,8096,"species","Menidia menidia","Atlantic silverside","Fish",2000
+42,640103,8257,"species","Paralichthys dentatus","Summer flounder","Fish",429
+43,640103,8167,"species","Pomatomus saltatrix","Bluefish","Fish",258
+44,640103,29154,"species","Micropogonias undulatus","Atlantic croaker","Fish",1290
+45,640103,8078,"species","Fundulus heteroclitus","Mummichog","Fish",2262
+46,640103,8853,"species","Branta canadensis","Canada goose","Birds",295
+47,640103,136180,"species","Acartia tonsa","Copepod","Crustaceans",4978
+48,640103,463189,"species","Centropages typicus","Copepod","Crustaceans",444
+49,640103,6763,"species","Callinectes sapidus","Blue crab","Crustaceans",1614
+50,640103,124140,"species","Penilia avirostris","Water flea","Crustaceans",242
+51,640103,6565,"species","Crassostrea virginica","Eastern oyster","Molluscs",5876
+52,640103,6550,"species","Mytilus edulis","Blue mussel","Molluscs",824
+53,640103,6145,"species","Aurelia aurita","Moon jelly","Cnidarians",898
+54,640103,27923,"species","Mnemiopsis leidyi","American comb jelly","Other",4075
+55,640103,38833,"species","Micromonas pusilla","Green alga","Green algae",3322
+56,640103,41875,"species","Bathycoccus prasinos","Green alga","Green algae",1235
+57,640103,2843,"species","Skeletonema costatum","Diatom","Diatoms",9203
+58,640103,35128,"species","Thalassiosira pseudonana","Diatom","Diatoms",253
+59,640103,91000119,"family","Clupeidae","Herrings","Fish",280
+60,640103,91000061,"order","Calanoida","Calanoid copepods","Crustaceans",84
+61,640104,224718,"species","Anchoa mitchilli","Bay anchovy","Fish",17237
+62,640104,55118,"species","Brevoortia tyrannus","Atlantic menhaden","Fish",1804
+63,640104,8096,"species","Menidia menidia","Atlantic silverside","Fish",2661
+64,640104,34816,"species","Morone saxatilis","Striped bass","Fish",620
+65,640104,29154,"species","Micropogonias undulatus","Atlantic croaker","Fish",1858
+66,640104,8078,"species","Fundulus heteroclitus","Mummichog","Fish",4792
+67,640104,34773,"species","Alosa pseudoharengus","Alewife","Fish",886
+68,640104,9739,"species","Tursiops truncatus","Common bottlenose dolphin","Mammals",303
+69,640104,8853,"species","Branta canadensis","Canada goose","Birds",193
+70,640104,136180,"species","Acartia tonsa","Copepod","Crustaceans",22085
+71,640104,6763,"species","Callinectes sapidus","Blue crab","Crustaceans",4429
+72,640104,6565,"species","Crassostrea virginica","Eastern oyster","Molluscs",1029
+73,640104,6550,"species","Mytilus edulis","Blue mussel","Molluscs",389
+74,640104,27923,"species","Mnemiopsis leidyi","American comb jelly","Other",1727
+75,640104,38833,"species","Micromonas pusilla","Green alga","Green algae",1513
+76,640104,2843,"species","Skeletonema costatum","Diatom","Diatoms",18682
+77,640104,35128,"species","Thalassiosira pseudonana","Diatom","Diatoms",3003
+78,640104,91000063,"genus","Acartia","Copepod genus","Crustaceans",352
+79,640104,91000119,"family","Clupeidae","Herrings","Fish",11
+80,640105,224718,"species","Anchoa mitchilli","Bay anchovy","Fish",1907
+81,640105,55118,"species","Brevoortia tyrannus","Atlantic menhaden","Fish",10364
+82,640105,8096,"species","Menidia menidia","Atlantic silverside","Fish",2669
+83,640105,34816,"species","Morone saxatilis","Striped bass","Fish",510
+84,640105,8257,"species","Paralichthys dentatus","Summer flounder","Fish",830
+85,640105,8167,"species","Pomatomus saltatrix","Bluefish","Fish",1175
+86,640105,29154,"species","Micropogonias undulatus","Atlantic croaker","Fish",3351
+87,640105,8078,"species","Fundulus heteroclitus","Mummichog","Fish",2101
+88,640105,34773,"species","Alosa pseudoharengus","Alewife","Fish",817
+89,640105,8853,"species","Branta canadensis","Canada goose","Birds",94
+90,640105,136180,"species","Acartia tonsa","Copepod","Crustaceans",58091
+91,640105,463189,"species","Centropages typicus","Copepod","Crustaceans",1145
+92,640105,6763,"species","Callinectes sapidus","Blue crab","Crustaceans",1989
+93,640105,6565,"species","Crassostrea virginica","Eastern oyster","Molluscs",1474
+94,640105,6145,"species","Aurelia aurita","Moon jelly","Cnidarians",560
+95,640105,27923,"species","Mnemiopsis leidyi","American comb jelly","Other",3237
+96,640105,38833,"species","Micromonas pusilla","Green alga","Green algae",2978
+97,640105,2843,"species","Skeletonema costatum","Diatom","Diatoms",4196
+98,640105,35128,"species","Thalassiosira pseudonana","Diatom","Diatoms",847
+99,640105,91000063,"genus","Acartia","Copepod genus","Crustaceans",373
+100,640105,91000119,"family","Clupeidae","Herrings","Fish",31
+101,640105,91000061,"order","Calanoida","Calanoid copepods","Crustaceans",24
+102,640106,224718,"species","Anchoa mitchilli","Bay anchovy","Fish",4727
+103,640106,55118,"species","Brevoortia tyrannus","Atlantic menhaden","Fish",2367
+104,640106,8096,"species","Menidia menidia","Atlantic silverside","Fish",1000
+105,640106,34816,"species","Morone saxatilis","Striped bass","Fish",2083
+106,640106,8257,"species","Paralichthys dentatus","Summer flounder","Fish",2761
+107,640106,29154,"species","Micropogonias undulatus","Atlantic croaker","Fish",3125
+108,640106,8078,"species","Fundulus heteroclitus","Mummichog","Fish",10226
+109,640106,34773,"species","Alosa pseudoharengus","Alewife","Fish",1695
+110,640106,136180,"species","Acartia tonsa","Copepod","Crustaceans",21557
+111,640106,463189,"species","Centropages typicus","Copepod","Crustaceans",1756
+112,640106,6763,"species","Callinectes sapidus","Blue crab","Crustaceans",1946
+113,640106,6565,"species","Crassostrea virginica","Eastern oyster","Molluscs",5359
+114,640106,6550,"species","Mytilus edulis","Blue mussel","Molluscs",328
+115,640106,27923,"species","Mnemiopsis leidyi","American comb jelly","Other",2516
+116,640106,38833,"species","Micromonas pusilla","Green alga","Green algae",3479
+117,640106,2843,"species","Skeletonema costatum","Diatom","Diatoms",9693
+118,640106,35128,"species","Thalassiosira pseudonana","Diatom","Diatoms",1298
+119,640106,91000063,"genus","Acartia","Copepod genus","Crustaceans",10
+120,640106,91000037,"genus","Alosa","River herrings","Fish",386
+121,640106,91000119,"family","Clupeidae","Herrings","Fish",74
+122,640107,224718,"species","Anchoa mitchilli","Bay anchovy","Fish",4255
+123,640107,55118,"species","Brevoortia tyrannus","Atlantic menhaden","Fish",14921
+124,640107,8257,"species","Paralichthys dentatus","Summer flounder","Fish",2046
+125,640107,8167,"species","Pomatomus saltatrix","Bluefish","Fish",2227
+126,640107,9739,"species","Tursiops truncatus","Common bottlenose dolphin","Mammals",391
+127,640107,9742,"species","Phocoena phocoena","Harbor porpoise","Mammals",462
+128,640107,9773,"species","Megaptera novaeangliae","Humpback whale","Mammals",229
+129,640107,8853,"species","Branta canadensis","Canada goose","Birds",45
+130,640107,136180,"species","Acartia tonsa","Copepod","Crustaceans",6557
+131,640107,463189,"species","Centropages typicus","Copepod","Crustaceans",939
+132,640107,6550,"species","Mytilus edulis","Blue mussel","Molluscs",2601
+133,640107,6145,"species","Aurelia aurita","Moon jelly","Cnidarians",994
+134,640107,27923,"species","Mnemiopsis leidyi","American comb jelly","Other",1842
+135,640107,38833,"species","Micromonas pusilla","Green alga","Green algae",2910
+136,640107,41875,"species","Bathycoccus prasinos","Green alga","Green algae",3843
+137,640107,35128,"species","Thalassiosira pseudonana","Diatom","Diatoms",6267
+138,640108,224718,"species","Anchoa mitchilli","Bay anchovy","Fish",9011
+139,640108,55118,"species","Brevoortia tyrannus","Atlantic menhaden","Fish",4601
+140,640108,8096,"species","Menidia menidia","Atlantic silverside","Fish",974
+141,640108,8257,"species","Paralichthys dentatus","Summer flounder","Fish",793
+142,640108,8167,"species","Pomatomus saltatrix","Bluefish","Fish",1234
+143,640108,29154,"species","Micropogonias undulatus","Atlantic croaker","Fish",872
+144,640108,8078,"species","Fundulus heteroclitus","Mummichog","Fish",166
+145,640108,9739,"species","Tursiops truncatus","Common bottlenose dolphin","Mammals",784
+146,640108,9742,"species","Phocoena phocoena","Harbor porpoise","Mammals",90
+147,640108,9773,"species","Megaptera novaeangliae","Humpback whale","Mammals",46
+148,640108,8853,"species","Branta canadensis","Canada goose","Birds",92
+149,640108,136180,"species","Acartia tonsa","Copepod","Crustaceans",32486
+150,640108,463189,"species","Centropages typicus","Copepod","Crustaceans",3013
+151,640108,124140,"species","Penilia avirostris","Water flea","Crustaceans",2786
+152,640108,6565,"species","Crassostrea virginica","Eastern oyster","Molluscs",467
+153,640108,6550,"species","Mytilus edulis","Blue mussel","Molluscs",1944
+154,640108,6145,"species","Aurelia aurita","Moon jelly","Cnidarians",1106
+155,640108,27923,"species","Mnemiopsis leidyi","American comb jelly","Other",5732
+156,640108,38833,"species","Micromonas pusilla","Green alga","Green algae",3111
+157,640108,41875,"species","Bathycoccus prasinos","Green alga","Green algae",2949
+158,640108,2843,"species","Skeletonema costatum","Diatom","Diatoms",4293
+159,640108,35128,"species","Thalassiosira pseudonana","Diatom","Diatoms",1358
+160,640108,91000119,"family","Clupeidae","Herrings","Fish",390
+161,640108,91000061,"order","Calanoida","Calanoid copepods","Crustaceans",80
+162,640109,224718,"species","Anchoa mitchilli","Bay anchovy","Fish",5038
+163,640109,55118,"species","Brevoortia tyrannus","Atlantic menhaden","Fish",3387
+164,640109,8096,"species","Menidia menidia","Atlantic silverside","Fish",18267
+165,640109,34816,"species","Morone saxatilis","Striped bass","Fish",1088
+166,640109,8167,"species","Pomatomus saltatrix","Bluefish","Fish",224
+167,640109,29154,"species","Micropogonias undulatus","Atlantic croaker","Fish",3492
+168,640109,34773,"species","Alosa pseudoharengus","Alewife","Fish",964
+169,640109,8853,"species","Branta canadensis","Canada goose","Birds",92
+170,640109,136180,"species","Acartia tonsa","Copepod","Crustaceans",9806
+171,640109,463189,"species","Centropages typicus","Copepod","Crustaceans",1734
+172,640109,6763,"species","Callinectes sapidus","Blue crab","Crustaceans",1901
+173,640109,6565,"species","Crassostrea virginica","Eastern oyster","Molluscs",2273
+174,640109,6550,"species","Mytilus edulis","Blue mussel","Molluscs",1748
+175,640109,27923,"species","Mnemiopsis leidyi","American comb jelly","Other",9557
+176,640109,38833,"species","Micromonas pusilla","Green alga","Green algae",5737
+177,640109,41875,"species","Bathycoccus prasinos","Green alga","Green algae",1834
+178,640109,2843,"species","Skeletonema costatum","Diatom","Diatoms",1963
+179,640109,91000063,"genus","Acartia","Copepod genus","Crustaceans",147
+180,640109,91000037,"genus","Alosa","River herrings","Fish",201
+181,640109,91000119,"family","Clupeidae","Herrings","Fish",262
+182,640109,91000061,"order","Calanoida","Calanoid copepods","Crustaceans",354
+183,640110,224718,"species","Anchoa mitchilli","Bay anchovy","Fish",5476
+184,640110,55118,"species","Brevoortia tyrannus","Atlantic menhaden","Fish",18441
+185,640110,8096,"species","Menidia menidia","Atlantic silverside","Fish",2444
+186,640110,34816,"species","Morone saxatilis","Striped bass","Fish",1289
+187,640110,29154,"species","Micropogonias undulatus","Atlantic croaker","Fish",6413
+188,640110,8078,"species","Fundulus heteroclitus","Mummichog","Fish",4748
+189,640110,34773,"species","Alosa pseudoharengus","Alewife","Fish",931
+190,640110,13106,"species","Lepomis macrochirus","Bluegill","Fish",82
+191,640110,136180,"species","Acartia tonsa","Copepod","Crustaceans",24937
+192,640110,6763,"species","Callinectes sapidus","Blue crab","Crustaceans",3008
+193,640110,6565,"species","Crassostrea virginica","Eastern oyster","Molluscs",2158
+194,640110,6145,"species","Aurelia aurita","Moon jelly","Cnidarians",725
+195,640110,27923,"species","Mnemiopsis leidyi","American comb jelly","Other",7156
+196,640110,38833,"species","Micromonas pusilla","Green alga","Green algae",2155
+197,640110,2843,"species","Skeletonema costatum","Diatom","Diatoms",12307
+198,640110,91000063,"genus","Acartia","Copepod genus","Crustaceans",276
+199,640110,91000037,"genus","Alosa","River herrings","Fish",90
+200,640110,91000119,"family","Clupeidae","Herrings","Fish",288
+201,640111,224718,"species","Anchoa mitchilli","Bay anchovy","Fish",2334
+202,640111,55118,"species","Brevoortia tyrannus","Atlantic menhaden","Fish",4269
+203,640111,8096,"species","Menidia menidia","Atlantic silverside","Fish",1325
+204,640111,8257,"species","Paralichthys dentatus","Summer flounder","Fish",2271
+205,640111,8167,"species","Pomatomus saltatrix","Bluefish","Fish",2299
+206,640111,29154,"species","Micropogonias undulatus","Atlantic croaker","Fish",2062
+207,640111,9739,"species","Tursiops truncatus","Common bottlenose dolphin","Mammals",1266
+208,640111,9773,"species","Megaptera novaeangliae","Humpback whale","Mammals",119
+209,640111,136180,"species","Acartia tonsa","Copepod","Crustaceans",7879
+210,640111,463189,"species","Centropages typicus","Copepod","Crustaceans",8244
+211,640111,124140,"species","Penilia avirostris","Water flea","Crustaceans",3285
+212,640111,6550,"species","Mytilus edulis","Blue mussel","Molluscs",935
+213,640111,6145,"species","Aurelia aurita","Moon jelly","Cnidarians",2310
+214,640111,27923,"species","Mnemiopsis leidyi","American comb jelly","Other",2083
+215,640111,38833,"species","Micromonas pusilla","Green alga","Green algae",4636
+216,640111,41875,"species","Bathycoccus prasinos","Green alga","Green algae",2076
+217,640111,2843,"species","Skeletonema costatum","Diatom","Diatoms",1428
+218,640111,35128,"species","Thalassiosira pseudonana","Diatom","Diatoms",5859
+219,640111,91000063,"genus","Acartia","Copepod genus","Crustaceans",229
+220,640111,91000119,"family","Clupeidae","Herrings","Fish",49
+221,640111,91000061,"order","Calanoida","Calanoid copepods","Crustaceans",44
+222,640112,224718,"species","Anchoa mitchilli","Bay anchovy","Fish",2658
+223,640112,55118,"species","Brevoortia tyrannus","Atlantic menhaden","Fish",6707
+224,640112,8096,"species","Menidia menidia","Atlantic silverside","Fish",847
+225,640112,8257,"species","Paralichthys dentatus","Summer flounder","Fish",1071
+226,640112,8167,"species","Pomatomus saltatrix","Bluefish","Fish",1621
+227,640112,29154,"species","Micropogonias undulatus","Atlantic croaker","Fish",1920
+228,640112,9739,"species","Tursiops truncatus","Common bottlenose dolphin","Mammals",1049
+229,640112,9742,"species","Phocoena phocoena","Harbor porpoise","Mammals",335
+230,640112,136180,"species","Acartia tonsa","Copepod","Crustaceans",4071
+231,640112,463189,"species","Centropages typicus","Copepod","Crustaceans",6228
+232,640112,6763,"species","Callinectes sapidus","Blue crab","Crustaceans",502
+233,640112,124140,"species","Penilia avirostris","Water flea","Crustaceans",1282
+234,640112,6550,"species","Mytilus edulis","Blue mussel","Molluscs",733
+235,640112,6145,"species","Aurelia aurita","Moon jelly","Cnidarians",897
+236,640112,27923,"species","Mnemiopsis leidyi","American comb jelly","Other",1353
+237,640112,38833,"species","Micromonas pusilla","Green alga","Green algae",13733
+238,640112,41875,"species","Bathycoccus prasinos","Green alga","Green algae",4344
+239,640112,35128,"species","Thalassiosira pseudonana","Diatom","Diatoms",2477
+240,640112,91000063,"genus","Acartia","Copepod genus","Crustaceans",365
+241,640112,91000119,"family","Clupeidae","Herrings","Fish",136
+242,640112,91000061,"order","Calanoida","Calanoid copepods","Crustaceans",60
+243,640113,55118,"species","Brevoortia tyrannus","Atlantic menhaden","Fish",574
+244,640113,8096,"species","Menidia menidia","Atlantic silverside","Fish",961
+245,640113,34816,"species","Morone saxatilis","Striped bass","Fish",782
+246,640113,8078,"species","Fundulus heteroclitus","Mummichog","Fish",2965
+247,640113,34773,"species","Alosa pseudoharengus","Alewife","Fish",2586
+248,640113,13106,"species","Lepomis macrochirus","Bluegill","Fish",4608
+249,640113,8853,"species","Branta canadensis","Canada goose","Birds",381
+250,640113,6763,"species","Callinectes sapidus","Blue crab","Crustaceans",275
+251,640113,2843,"species","Skeletonema costatum","Diatom","Diatoms",543
+252,640113,35128,"species","Thalassiosira pseudonana","Diatom","Diatoms",410
+253,640113,91000063,"genus","Acartia","Copepod genus","Crustaceans",360
+254,640113,91000037,"genus","Alosa","River herrings","Fish",29
+255,640113,91000119,"family","Clupeidae","Herrings","Fish",234
+256,640113,91000061,"order","Calanoida","Calanoid copepods","Crustaceans",283
+257,640114,8078,"species","Fundulus heteroclitus","Mummichog","Fish",1113
+258,640114,34773,"species","Alosa pseudoharengus","Alewife","Fish",536
+259,640114,13106,"species","Lepomis macrochirus","Bluegill","Fish",4089
+260,640114,8853,"species","Branta canadensis","Canada goose","Birds",552
+261,640114,136180,"species","Acartia tonsa","Copepod","Crustaceans",1071
+262,640114,6763,"species","Callinectes sapidus","Blue crab","Crustaceans",512
+263,640114,35128,"species","Thalassiosira pseudonana","Diatom","Diatoms",417
+264,640114,91000037,"genus","Alosa","River herrings","Fish",24
+265,640115,29154,"species","Micropogonias undulatus","Atlantic croaker","Fish",6
+266,640115,8096,"species","Menidia menidia","Atlantic silverside","Fish",19

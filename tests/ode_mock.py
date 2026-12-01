@@ -35,8 +35,9 @@ import ode_client as oc  # noqa: E402
 
 
 class MockODE:
-    def __init__(self, port=0, slow=0.0):
-        data = json.loads((FIX / "api.json").read_text(encoding="utf-8"))
+    def __init__(self, port=0, slow=0.0, fix=None):
+        self.fix = Path(fix) if fix else FIX
+        data = json.loads((self.fix / "api.json").read_text(encoding="utf-8"))
         self.projects, self.analyses, self.fmap = data["projects"], data["analyses"], data["files"]
         self.fail_files = set()          # file basenames answered with 404
         self.fail_api = False            # every /api call -> 500
@@ -59,7 +60,7 @@ class MockODE:
             out = []
             for p in self.projects:
                 name = p["sampleMetadataFileUrl_ODE"].rsplit("/", 1)[-1]
-                txt = (FIX / "files" / self.fmap[name]).read_text(encoding="utf-8")
+                txt = (self.fix / "files" / self.fmap[name]).read_text(encoding="utf-8")
                 for r in oc.records(txt):
                     out.append({"id": len(out) + 1, "project_id": p["project_id"], "samp_name": r.get("samp_name"),
                                 "decimalLatitude": oc._float(r.get("decimalLatitude")),
@@ -143,7 +144,7 @@ class MockODE:
                     safe = mock.fmap.get(name) or mock.fmap.get(urllib.parse.unquote(name))
                     if not safe or name in mock.fail_files:
                         return self._send(404, b"The requested blob does not exist", "text/plain", cors=True)
-                    return self._send(200, (FIX / "files" / safe).read_bytes(),
+                    return self._send(200, (mock.fix / "files" / safe).read_bytes(),
                                       "text/tab-separated-values", cors=True)
                 m = re.match(r"^/api/(\w+)$", u.path)
                 if not m:

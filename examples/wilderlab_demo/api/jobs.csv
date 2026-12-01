@@ -1,0 +1,3 @@
+"JobID","SubmissionDate","ContactName","ContactEmail","PurchaseOrder","JobReference","JobNotes","NumberOfSamples","AssayPanel","MakeDataPublic","PassCode","JobStatus","ResultsLink","InvoiceNo"
+"900301","2026-04-24","Demo Analyst","analyst@example.org","PO-DEMO-1","Coastal bays spring survey (demo)","Synthetic demo job",15,"Demo multi-marker panel (CI, RV, GD, BX)","No","DEMO-PASS-0001","Complete","https://example.org/results/demo-900301","INV-DEMO-1"
+"900302","2026-09-15","Demo Analyst","analyst@example.org","PO-DEMO-2","Coastal bays late-summer survey (demo)","Synthetic demo job; passive samplers at WLD2 and WLD7",14,"Demo multi-marker panel (CI, RV, GD, BX)","No","DEMO-PASS-0002","Complete","https://example.org/results/demo-900302","INV-DEMO-2"

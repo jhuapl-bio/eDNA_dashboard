@@ -107,10 +107,36 @@ python3 ode_client.py projects                      # every project + analyses
 python3 ode_client.py show noaa-aoml-mire --samples # samples, dates, extent, libraries per assay
 python3 ode_client.py find-samples Horseshoe        # samples across projects
 python3 ode_client.py pull noaa-aoml-mire --analysis MiFish --match Horseshoe --manifest --build
+python3 ode_client.py pull-all --build              # EVERY project + manifest rows + reports
 python3 ode_client.py catalog                       # data/ode_catalog.json (embedded in reports)
 python3 ode_client.py serve                         # the bridge, http://127.0.0.1:5051/api/ode
 python3 ode_client.py serve --no-store              # same, but writes nothing to disk
 ```
+
+### Download everything — `pull-all`
+
+```bash
+python3 ode_client.py pull-all            # every project with analyses -> data/projects/ + manifest rows
+python3 ode_client.py pull-all --build    # ... then reports/ocean_dna_explorer.html + one HTML per project
+python3 build_mbon_html.py --projects <ids printed by pull-all> -o reports/ocean_dna_explorer.html --split
+```
+
+It refreshes `data/ode_catalog.json`, downloads each project that has analyses (all
+analyses; `--trusted` for reviewed ones only; `--only a,b` / `--exclude x`), writes the
+layout below, then adds **one manifest row per analysis** in a single update (one
+timestamped backup; rows already present — same project + `ode_report` — are kept as they
+are, so your existing rows win and re-running only adds what's new). Projects without
+analyses are listed as skipped; a project that fails to download is reported and the rest
+continue (exit code 1 if any failed). No download cache is kept — `data/projects/` is the
+copy. Re-run it any time to pick up new projects or analyses; files are overwritten with
+ODE's current versions. Rows look like:
+
+| sample_id | run | project | cruise | metadata | ode_report |
+|---|---|---|---|---|---|
+| `noaa_aoml_mire__mire_mifish_…` | analysis_run_name | project_id | expedition_id | the three FAIRe `.tsv` names | `table_<key>` (name prefix) |
+
+When a project has several analyses of the same marker (e.g. five 18S runs), the report
+labels each layer with its analysis, e.g. `noaa-aoml-ngmt · 18S (ngmt_18s_…)`.
 
 `pull` options: `--analysis` (repeatable; analysis_run_name, assay name or marker such
 as `MiFish`), `--samples a,b,c` or `--samples @names.txt`, `--match TEXT` (substring of

@@ -144,6 +144,36 @@ def _norm_uid(v):
     return s
 
 
+
+# Wilderlab WLM workbooks: the 'metadata' sheet holds a sample table whose header row
+# has UID + the client's sample ID. Exports up to 2026-11 call that column
+# ClientSampleID; later exports call it SampleID (and add an empty SiteID column).
+_WLM_CLIENT_ID_COLS = ('clientsampleid', 'sampleid', 'client sample id', 'client_sample_id')
+
+
+def _wlm_sample_table(meta, fname=''):
+    """(header_row_index, DataFrame) for the sample table of a WLM 'metadata' sheet read
+    with header=None, or (None, None). The frame always has a 'ClientSampleID' column
+    (copied from SampleID in newer exports) and rows without a UID are dropped."""
+    hdr_idx = None
+    for i in range(len(meta)):
+        rowl = [str(c).strip().lower() for c in meta.iloc[i].tolist()]
+        if 'uid' in rowl and any(k in rowl for k in _WLM_CLIENT_ID_COLS):
+            hdr_idx = i
+            break
+    if hdr_idx is None:
+        return None, None
+    sub = meta.iloc[hdr_idx + 1:].reset_index(drop=True)
+    sub.columns = [str(c).strip() if not (isinstance(c, float) and np.isnan(c)) else 'nan' for c in meta.iloc[hdr_idx].values]
+    sub = sub.dropna(subset=['UID'])
+    if 'ClientSampleID' not in sub.columns:
+        alias = next((c for c in sub.columns if str(c).strip().lower() in _WLM_CLIENT_ID_COLS), None)
+        if alias is not None:
+            sub = sub.copy()
+            sub['ClientSampleID'] = sub[alias]
+            log.debug("%s: client sample IDs read from the '%s' column", fname, alias)
+    return hdr_idx, sub
+
 def _norm_colname(v):
     return re.sub(r'[^a-z0-9]+', '', str(v).strip().lower())
 
@@ -548,6 +578,120 @@ def tooltip_meta(sid, station_map):
     return out
 
 
+# ---------------------------------------------------------------- Wilderlab API workbooks
+# wilder_client.py writes WLM<JobID>_api.xlsx in the Wilder_01 layout (metadata +
+# aggregated) plus a 'lineage' sheet (TaxID -> domain..species) and a 'records'
+# sheet, and a synthesized FAIRe sampleMetadata TSV in the project's faire/ folder
+# (the API has no FAIRe checklist). These helpers let the Wilder loaders use both.
+_WILDER_API_CACHE = {}
+WILDER_LINEAGE_RANKS = ['domain', 'kingdom', 'phylum', 'class', 'order', 'family', 'genus', 'species']
+
+
+def wilder_api_info(fpath):
+    """{'jobMeta', 'lineage': {name: {rank: name}}, 'common': {name: common}} for a
+    workbook written from the Wilderlab API by wilder_client.py, else None."""
+    fpath = Path(fpath)
+    try:
+        key = (str(fpath.resolve()), fpath.stat().st_mtime)
+    except OSError:
+        return None
+    if key in _WILDER_API_CACHE:
+        return _WILDER_API_CACHE[key]
+    info = None
+    try:
+        sheets = ec.excel_sheet_names(fpath)
+        meta = pd.read_excel(fpath, sheet_name='metadata', header=None, nrows=24, engine='openpyxl')
+        job = {}
+        for i in range(len(meta)):
+            k = _clean(meta.iloc[i, 0])
+            v = _clean(meta.iloc[i, 1]) if meta.shape[1] > 1 else None
+            if k and k.lower() == 'uid':
+                break
+            if k and v:
+                job[k.rstrip(':')] = v
+        if str(job.get('Source', '')).startswith('Wilderlab API'):
+            lineage, common = {}, {}
+            lin_sheet = next((x for x in sheets if x.lower() == 'lineage'), None)
+            if lin_sheet:
+                lin = pd.read_excel(fpath, sheet_name=lin_sheet, dtype=object, engine='openpyxl')
+                ranks = [c for c in lin.columns if str(c) in WILDER_LINEAGE_RANKS]
+                for _, r in lin.iterrows():
+                    nm = _clean(r.get('Name'))
+                    if nm:
+                        lineage[nm] = {str(c): _clean(r[c]) for c in ranks if _clean(r[c])}
+            try:
+                agg = read_aggregated(fpath)
+                for nm, cn in zip(agg['ScientificName'], agg['CommonName']):
+                    if _clean(nm) and _clean(cn):
+                        common[str(nm).strip()] = _clean(cn)
+            except Exception as e:      # noqa: BLE001
+                log.debug("%s: common names skipped: %s", fpath.name, e)
+            info = {'jobMeta': job, 'lineage': lineage, 'common': common}
+    except Exception as e:      # noqa: BLE001
+        log.debug("%s: not a Wilderlab API workbook (%s)", fpath.name, e)
+    _WILDER_API_CACHE[key] = info
+    return info
+
+
+def wilder_api_faire_sheet(folder):
+    """The synthesized FAIRe sampleMetadata TSV that goes with API workbooks in
+    <project>/wilder/ (looked for in <project>/faire/, then the folder itself)."""
+    folder = Path(folder)
+    for d in (folder.parent / 'faire', folder):
+        if d.is_dir():
+            hits = sorted(p for p in d.glob('*sampleMetadata*.tsv')
+                          if not p.name.startswith('~$') and not p.name.endswith('.wilder_new.tsv'))
+            if hits:
+                return hits[0]
+    return None
+
+
+def apply_wilder_api_info(run, infos):
+    """Lineage / common names / provenance from API workbooks onto a built run."""
+    infos = [i for i in infos if i]
+    if not run or not infos:
+        return run
+    lineage, common, jobs = {}, {}, []
+    for i in infos:
+        lineage.update(i['lineage'])
+        common.update(i['common'])
+        if i['jobMeta'].get('JobID'):
+            jobs.append(str(i['jobMeta']['JobID']))
+    for t in run.get('taxa') or []:
+        lin = lineage.get(t['species'])
+        if lin:
+            t['lineage'] = lin
+        if common.get(t['species']) and not t.get('commonName'):
+            t['commonName'] = common[t['species']]
+    meta = run.setdefault('meta', {})
+    meta['Source'] = 'Wilderlab API (wilder_client.py)'
+    if 'public' in jobs:
+        meta['Source'] = ('Wilderlab Explore public reports (wilder_client.py)' if set(jobs) == {'public'}
+                          else 'Wilderlab API + Explore public reports (wilder_client.py)')
+        lic = next((i['jobMeta'].get('JobNotes') for i in infos if 'CC BY' in str(i['jobMeta'].get('JobNotes', ''))), None)
+        if lic:
+            meta['License'] = lic
+    if jobs:
+        meta['Wilderlab job(s)'] = ', '.join(sorted(set(jobs)))
+    panels = sorted({i['jobMeta'].get('AssayPanel') for i in infos if i['jobMeta'].get('AssayPanel')})
+    if panels:
+        meta['Assay panel'] = '; '.join(panels)
+    refs = sorted({i['jobMeta'].get('JobReference') for i in infos if i['jobMeta'].get('JobReference')})
+    if refs:
+        meta['Job reference'] = '; '.join(refs)
+    meta.setdefault('FAIRe metadata', 'synthesized from Wilderlab fields (see meta/wilder_import.json)')
+    run['wilder'] = {'jobs': sorted(set(jobs)), 'via': 'builder'}
+    if 'public' in jobs:     # which public reports the layer holds (the dialog tags them "in report")
+        keys = set()
+        for smp in run.get('samples') or []:
+            sm = smp.get('meta') or {}
+            m = re.search(r'/([0-9a-f]{8,64})\.html', str(sm.get('ReportURL') or sm.get('wilderlab_report_url') or ''))
+            if m:
+                keys.add(m.group(1))
+        run['wilder']['jobs'] = sorted(set(jobs) | {'public:' + k for k in keys})
+    return run
+
+
 # ---------------------------------------------------------------- Wilder_01
 def load_wilder01(folder, run_id, label, files=None):
     xlsx_files = files if files is not None else \
@@ -565,6 +709,12 @@ def load_wilder01(folder, run_id, label, files=None):
     if not xlsx_files:
         return None
     station_map, mbon_path = load_mbon_station_map(folder)
+    api_infos = [wilder_api_info(f) for f in xlsx_files]
+    api_faire = None
+    if any(api_infos) and not station_map:
+        api_faire = wilder_api_faire_sheet(folder)
+        if api_faire is not None:
+            station_map, mbon_path = load_station_map_from_file(api_faire), api_faire
 
     uid_to_sample, sample_coords, samples = {}, {}, []
     job_meta = {}
@@ -572,14 +722,10 @@ def load_wilder01(folder, run_id, label, files=None):
     for fpath in xlsx_files:
         file_sample_count = 0
         meta = pd.read_excel(fpath, sheet_name='metadata', header=None, engine='openpyxl')
-        # locate header row (UID + ClientSampleID)
-        hdr_idx = None
-        for i in range(len(meta)):
-            rowl = [str(c).strip().lower() for c in meta.iloc[i].tolist()]
-            if 'uid' in rowl and 'clientsampleid' in rowl:
-                hdr_idx = i; break
+        # locate the sample table (UID + ClientSampleID, or SampleID in newer exports)
+        hdr_idx, sub = _wlm_sample_table(meta, fpath.name)
         if hdr_idx is None:
-            log.warning("%s: 'metadata' sheet has no header row with UID + ClientSampleID — "
+            log.warning("%s: 'metadata' sheet has no header row with UID + ClientSampleID/SampleID — "
                         "sample coordinates/IDs from this workbook are unavailable", fpath.name)
             continue
         # job-level metadata (rows above header, key:value pairs)
@@ -588,10 +734,6 @@ def load_wilder01(folder, run_id, label, files=None):
             k = _clean(row.iloc[0]); v = _clean(row.iloc[1])
             if k and v:
                 job_meta.setdefault(k.rstrip(':'), v)
-        hdr = meta.iloc[hdr_idx]
-        sub = meta.iloc[hdr_idx + 1:].reset_index(drop=True)
-        sub.columns = hdr.values
-        sub = sub.dropna(subset=['UID'])
         # Some exports (e.g., WLM612422) store a single run label in
         # ClientSampleID for every row. In that case we must key samples by UID
         # so joins to aggregated columns and MBON samp_number values can work.
@@ -612,6 +754,10 @@ def load_wilder01(folder, run_id, label, files=None):
             if lat is not None:
                 sample_coords[sid] = (lat, lon)
             full_meta = {str(c): _clean(row[c]) for c in sub.columns if str(c) != 'nan'}
+            if api_faire is not None:       # FAIRe columns written for API pulls
+                for k, v in (station_map.get(sid) or {}).items():
+                    if v is not None and not _faire_blank(v):
+                        full_meta.setdefault(k, v)
             station_id = (station_map.get(sid) or station_map.get(uid) or {}).get('Station')
             samples.append({'sampleId': sid, 'uid': uid, 'station': station_id,
                             'lat': lat, 'lon': lon, 'meta': {k: v for k, v in full_meta.items() if v is not None}})
@@ -628,7 +774,8 @@ def load_wilder01(folder, run_id, label, files=None):
 
     if mbon_path is not None:
         sources.append({'file': mbon_path.name, 'sheets': ['sampleMetadata'],
-                        'role': 'Station metadata (MBON_Data)', 'samples': len(station_map)})
+                        'role': ('FAIRe sampleMetadata (synthesized from the Wilderlab API)' if api_faire is not None
+                                 else 'Station metadata (MBON_Data)'), 'samples': len(station_map)})
 
     # aggregated species matrix across all workbooks (layout-robust)
     all_agg = []
@@ -681,9 +828,10 @@ def load_wilder01(folder, run_id, label, files=None):
         label = f"Job {job}"
 
     run = build_run_from_matrix(species_only, sample_coords, station_map, samples,
-                                group_map, species_target, run_id, label, job_meta, kind='Wilder_01')
+                                group_map, species_target, run_id, label, job_meta,
+                                kind='Wilder_API' if any(api_infos) else 'Wilder_01')
     run['sources'] = sources
-    return run
+    return apply_wilder_api_info(run, api_infos)
 
 
 def build_run_from_matrix(species_only, sample_coords, station_map, samples,
@@ -909,6 +1057,9 @@ def _drop_comment_rows(raw):
     return raw.loc[~mask].reset_index(drop=True) if mask.any() else raw
 
 
+_BIOM_HEADER_RE = re.compile(r'^#\s*(OTU|ASV|Feature)[ _]?ID\b', re.I)
+
+
 def read_text_table(path, header='infer'):
     """Read a CSV / TSV / TXT table as strings. The delimiter is sniffed from the
     first non-comment line (tab, comma, semicolon or pipe) and every line
@@ -921,7 +1072,10 @@ def read_text_table(path, header='infer'):
             lines = [ln for ln in fh.read().splitlines() if ln.strip()]
     except OSError as e:
         raise InputError(f"cannot read {Path(path).name}: {e}") from e
-    body = [ln for ln in lines if not ln.lstrip().startswith('#')]
+    # QIIME / biom-convert tables (some Ocean DNA Explorer analyses) put the header on a
+    # '#OTU ID' / '#Feature ID' line: keep that one, drop the other '#' comment lines
+    body = [(ln.lstrip()[1:].lstrip() if _BIOM_HEADER_RE.match(ln.lstrip()) else ln) for ln in lines
+            if not ln.lstrip().startswith('#') or _BIOM_HEADER_RE.match(ln.lstrip())]
     if not body:
         raise InputError(f"{Path(path).name}: no data rows (only blank / '#' comment lines)")
     first = body[0]
@@ -1128,7 +1282,8 @@ def _ode_header(path):
     try:
         with open(path, encoding='utf-8-sig', errors='replace') as fh:
             for ln in fh:
-                if ln.strip() and not ln.lstrip().startswith('#'):
+                if ln.strip() and (not ln.lstrip().startswith('#') or _BIOM_HEADER_RE.match(ln.lstrip())):
+                    ln = ln.lstrip().lstrip('#').lstrip() if ln.lstrip().startswith('#') else ln
                     sep = '\t' if ln.count('\t') >= ln.count(',') else ','
                     return [_norm_colname(c) for c in ln.rstrip('\r\n').split(sep)]
     except OSError:
@@ -2429,20 +2584,14 @@ def _slug(v):
 
 
 def _wlm_uid_to_sid(fpath):
-    """UID -> ClientSampleID map from a WLM workbook's 'metadata' sheet."""
+    """UID -> ClientSampleID map from a WLM workbook's 'metadata' sheet
+    (ClientSampleID, or SampleID in newer exports)."""
     meta = pd.read_excel(fpath, sheet_name='metadata', header=None, engine='openpyxl')
-    hdr_idx = None
-    for i in range(len(meta)):
-        rowl = [str(c).strip().lower() for c in meta.iloc[i].tolist()]
-        if 'uid' in rowl and 'clientsampleid' in rowl:
-            hdr_idx = i
-            break
+    hdr_idx, sub = _wlm_sample_table(meta, Path(fpath).name)
     if hdr_idx is None:
+        log.warning("%s: 'metadata' sheet has no header row with UID + ClientSampleID/SampleID — "
+                    "its sample columns can only be matched by Wilderlab UID", Path(fpath).name)
         return {}
-    hdr = meta.iloc[hdr_idx]
-    sub = meta.iloc[hdr_idx + 1:].reset_index(drop=True)
-    sub.columns = hdr.values
-    sub = sub.dropna(subset=['UID'])
     out = {}
     for _, row in sub.iterrows():
         uid = _norm_uid(row['UID'])
@@ -3017,6 +3166,12 @@ def _build_manifest_project(gkey, rows, cmap, extra_cols,
                     species_target.setdefault(str(rr[sp_c]).strip(), []).append(str(rr[tg_c]).strip())
         except Exception:
             pass
+        if uid_cols and not kept:
+            log.warning("manifest ASV %s: none of its %d sample column(s) matched a sample of this "
+                        "project (UID -> ClientSampleID/SampleID -> samp_number/samp_name) — the "
+                        "workbook adds nothing to the report", fpath.name, len(uid_cols))
+        elif uid_cols and kept < len(uid_cols):
+            log.info("manifest ASV %s: %d of %d sample column(s) matched", fpath.name, kept, len(uid_cols))
         asv_sources.append({'file': fpath.name, 'sheets': ['aggregated', 'full'],
                             'role': f'ASV report ({kept} sample col(s) matched)', 'samples': kept})
     species_target = {s: pd.Series(v).mode().iat[0] for s, v in species_target.items() if v}
@@ -3113,22 +3268,34 @@ def _build_manifest_project(gkey, rows, cmap, extra_cols,
         asv_sids = {r['sample'] for r in asv_long}
         subs, coords = _subset_samples(asv_sids)
         meta = dict(job_meta, Method='ASV (amplicon)')
+        api_infos = [wilder_api_info(f) for f in asv_files]
+        if any(api_infos):
+            meta.update(faire_project_meta(proj_meta))
         run = build_run_from_matrix(pivot, coords, station_map, subs, gmap, species_target,
                                     f'{base_id}_asv' if both else base_id,
                                     f'{base_label} (ASV)' if both else base_label,
                                     meta, kind='manifest')
+        apply_wilder_api_info(run, api_infos)
         runs.append(_finish(run, asv_sources + meta_sources))
 
     # One Ocean DNA Explorer run per feature table (= per assay / analysis), so
     # reads from different markers are never pooled; the Run selector picks one.
     multi_ode = len(ode_results) > 1
+    _ode_used_rids = {r_['id'] for r_ in runs}
     for tp, xp, assay, per_sample, tax_meta, info, lib_recs in ode_results:
         subs, coords = _subset_samples(per_sample.keys())
         short = _ode_short_assay(assay)
         rid = f'{base_id}_ode' if both else base_id
         if multi_ode:
             rid = f'{rid}_{_slug(short)}_{_slug(_ode_pair_key(tp))[:24]}'
+        rid0, n_ = rid, 2
+        while rid in _ode_used_rids:          # keys sharing their first 24 chars
+            rid, n_ = f'{rid0}_{n_}', n_ + 1
+        _ode_used_rids.add(rid)
         rlabel = f'{base_label} · {short}' if short else base_label
+        # several analyses of one marker in a project (e.g. five 18S runs): name each
+        if sum(1 for r_ in ode_results if _ode_short_assay(r_[2]) == short) > 1:
+            rlabel = f'{rlabel} ({_ode_pair_key(tp)})'
         if both:
             rlabel = f'{rlabel} (Ocean DNA Explorer)'
         meta = dict(job_meta, **faire_project_meta(proj_meta, assay))
@@ -3515,6 +3682,124 @@ def _attach_ode_catalog(payload):
     return payload
 
 
+WILDER_DEMO = False      # --wilder-demo: embed the synthetic Wilderlab account (examples/wilderlab_demo)
+
+
+def _attach_wilder_demo(payload):
+    """payload['wilderDemo'] = the synthetic Wilderlab account, so the report's
+    "Import from Wilderlab" dialog works with no bridge (demo reports only)."""
+    if not WILDER_DEMO or 'wilderDemo' in payload:
+        return payload
+    try:
+        if str(ec.REPO_ROOT) not in sys.path:
+            sys.path.insert(0, str(ec.REPO_ROOT))
+        import wilder_client as wc   # noqa: WPS433
+        c = wc.WilderClient(demo=True)
+        jobs = c.catalog()
+        records = {j['JobID']: c.records(j['JobID']) for j in jobs}
+        lineage = c.taxonomy().lineages({r['TaxID'] for rs in records.values() for r in rs})
+        dflt_path = wc.DEMO_DIR / 'faire_defaults.json'
+        payload = dict(payload)
+        payload['wilderDemo'] = {'account': jobs[0]['summary'].get('account') if jobs else '',
+                                 'jobs': [dict(wc.public_fields(j), summary=j['summary']) for j in jobs],
+                                 'samples': [wc.public_fields(s) for s in c.samples()],
+                                 'records': records, 'lineage': lineage,
+                                 'faireDefaults': wc.load_defaults(dflt_path) if dflt_path.is_file() else {},
+                                 'faireOverrides': (wc.load_overrides(wc.DEMO_DIR / 'sample_overrides.tsv')
+                                                    if (wc.DEMO_DIR / 'sample_overrides.tsv').is_file() else {}),
+                                 'note': 'Synthetic demo account (examples/make_wilderlab_demo.py)'}
+        pub_cat = wc.DEMO_DIR / 'public' / 'catalog.json'
+        if pub_cat.is_file():
+            cat = wc.load_public_catalog(pub_cat)
+            pr = wc.PublicReports(cache_dir=None, demo_dir=wc.DEMO_DIR / 'public' / 'reports')
+            payload['wilderDemo']['publicCatalog'] = wc.compact_public_catalog(cat)
+            payload['wilderDemo']['publicCatalog']['reportBase'] = 'wilderlab_demo/public/reports/'   # next to examples/*.html
+            payload['wilderDemo']['publicReports'] = {e['report']: pr.get(e['report'], use_cache=False)
+                                                      for e in cat['samples']}
+        log.info("Wilderlab demo: %d jobs embedded", len(jobs))
+    except Exception as e:      # noqa: BLE001
+        log.warning("Wilderlab demo account not embedded (%s)", e)
+    return payload
+
+
+WILDER_PUBLIC_CATALOG = ec.DATA_DIR / 'wilder_public_catalog.json'   # set in main(); None = don't embed
+
+
+def _attach_wilder_public(payload):
+    """payload['wilderPublicCatalog'] = the Wilderlab Explore public sample catalog
+    (data/wilder_public_catalog.json, written by `wilder_client.py public catalog
+    --import`), so the report's Wilderlab dialog can browse public samples on a map."""
+    if not WILDER_PUBLIC_CATALOG or 'wilderPublicCatalog' in payload:
+        return payload
+    path = Path(WILDER_PUBLIC_CATALOG)
+    if not path.is_file():
+        return payload
+    try:
+        cat = json.loads(path.read_text(encoding='utf-8'))
+        if not isinstance(cat, dict) or not isinstance(cat.get('rows'), list):
+            raise ValueError('not a wilder_client.py public catalog (needs rows)')
+        payload = dict(payload)
+        payload['wilderPublicCatalog'] = cat
+        log.info("Wilderlab public catalog: %s (%d samples/batches, %s)", ec.rel(path), len(cat['rows']),
+                 cat.get('capturedAt', '?'))
+    except Exception as e:      # noqa: BLE001
+        log.warning("Wilderlab public catalog: %s skipped (%s)", path, e)
+    return payload
+
+
+# Station rows carry three per-row arrays that are pure copies of data found elsewhere
+# in the payload: speciesDist (= taxa[].perSample over the station's samples),
+# sampleHits (= its sample ids) and groupDist (= per-sample sum of the group's rows,
+# repeated on every row of the group). For multi-project reports they were ~60 % of
+# the file. They are dropped here (run['rowsCompact'] = 1) and rebuilt — exactly, in
+# the same order — by the template's mbonInflateRows() when a station is first used.
+FULL_ROWS = False        # --full-rows: keep them (old templates without mbonInflateRows)
+
+
+def _compact_station_rows(payload):
+    if FULL_ROWS:
+        return payload
+    out, dropped = [], 0
+    for r in payload.get('runs') or []:
+        sts = r.get('stations') or []
+        if not sts or r.get('rowsCompact'):
+            out.append(r)
+            continue
+        per = {t.get('species'): (t.get('perSample') or {}) for t in (r.get('taxa') or [])}
+        new_st, ok = [], True
+        for st in sts:
+            keys = list((st.get('sampleMeta') or {}).keys())
+            kset = set(keys)
+            rows = []
+            for rw in st.get('rows') or []:
+                sd = rw.get('speciesDist')
+                if sd:
+                    p_ = per.get(rw.get('species'))
+                    # only compact what the template can rebuild exactly
+                    if (p_ is None or any(x.get('sample') not in kset or
+                                          abs(float(p_.get(x.get('sample'), 0) or 0) - float(x.get('reads') or 0)) > 1e-6
+                                          for x in sd)
+                            or [x.get('sample') for x in sd] != [k for k in keys if k in {x.get('sample') for x in sd}]):
+                        ok = False
+                        break
+                nr = {k: v for k, v in rw.items() if k not in ('speciesDist', 'sampleHits', 'groupDist')}
+                if isinstance(nr.get('percent'), float):
+                    nr['percent'] = round(nr['percent'], 4)
+                rows.append(nr)
+                dropped += 1
+            if not ok:
+                break
+            new_st.append(dict(st, rows=rows))
+        if ok:
+            out.append(dict(r, stations=new_st, rowsCompact=1))
+        else:
+            log.info("run %s: station rows kept in full (not derivable from taxa.perSample)", r.get('id'))
+            out.append(r)
+    if dropped:
+        log.debug("compacted %d station rows", dropped)
+    return dict(payload, runs=out)
+
+
 def _render(payload, template_path, output_path):
     """Inject the payload into the template's data slot and write the HTML to
     output_path atomically (a failed build never leaves a half-written report)."""
@@ -3522,6 +3807,9 @@ def _render(payload, template_path, output_path):
     tpl = Path(template_path).read_text(encoding='utf-8')
     payload = _attach_icons(payload)
     payload = _attach_ode_catalog(payload)
+    payload = _attach_wilder_demo(payload)
+    payload = _attach_wilder_public(payload)
+    payload = _compact_station_rows(payload)
     data_js = payload_to_js(_sanitize(payload))
     if _SLOT_RE.search(tpl):
         repl = "/*@@MBON_DATA_START@@*/" + data_js + "/*@@MBON_DATA_END@@*/"
@@ -3867,6 +4155,17 @@ def build_parser():
                         "`python ode_client.py catalog`)")
     p.add_argument('--no-ode-catalog', action='store_true',
                    help="don't embed the Ocean DNA Explorer catalog")
+    p.add_argument('--wilder-public-catalog', default=None,
+                   help="Wilderlab Explore public catalog to embed (default data/wilder_public_catalog.json "
+                        "when it exists)")
+    p.add_argument('--no-wilder-public-catalog', action='store_true',
+                   help="don't embed the Wilderlab public catalog")
+    p.add_argument('--wilder-demo', action='store_true',
+                   help="embed the synthetic Wilderlab account so the report's Wilderlab dialog works "
+                        "without a bridge (demo reports only)")
+    p.add_argument('--full-rows', action='store_true',
+                   help="keep per-row speciesDist / sampleHits / groupDist in the payload (bigger file; "
+                        "only needed for templates older than 2026-10-22)")
     p.add_argument('--ode-no-store', action='store_true',
                    help="the report's Ocean DNA Explorer imports stay in memory only (nothing kept in "
                         "the browser) — used for the GitHub Pages build")
@@ -3903,7 +4202,7 @@ def _resolve_projects_root(path, given):
 def main(argv=None):
     global DATA_DIR, DATA_PROJECTS, MANIFEST, MANIFEST_EXCLUSIVE, ONLY_PROJECTS, ONLY_RUNS
     global SKIP_MANIFEST_RUNS, SKIP_FOLDERS, SKIP_WILDER02_ONLY
-    global STATION_METADATA_FILE, STATION_METADATA_GLOBS, ICONS_DIR, ODE_CATALOG, ODE_PERSIST
+    global STATION_METADATA_FILE, STATION_METADATA_GLOBS, ICONS_DIR, ODE_CATALOG, ODE_PERSIST, FULL_ROWS, WILDER_DEMO, WILDER_PUBLIC_CATALOG
     args = build_parser().parse_args(argv)
     ec.setup_logging("build_mbon_html", args.log_level, args.log_file, args.quiet)
     ec.load_dotenv_if_present()
@@ -3945,6 +4244,11 @@ def main(argv=None):
         if ICONS_DIR:
             log.info("icons        : %s", ICONS_DIR)
         ODE_PERSIST = not args.ode_no_store
+        WILDER_DEMO = bool(getattr(args, 'wilder_demo', False))
+        WILDER_PUBLIC_CATALOG = (None if args.no_wilder_public_catalog else
+                                 ec.resolve_path(args.wilder_public_catalog) if args.wilder_public_catalog
+                                 else ec.DATA_DIR / 'wilder_public_catalog.json')
+        FULL_ROWS = bool(args.full_rows)
         ODE_CATALOG = (None if args.no_ode_catalog else
                        ec.resolve_path(args.ode_catalog) if args.ode_catalog else ec.DATA_DIR / 'ode_catalog.json')
         STATION_METADATA_FILE = None

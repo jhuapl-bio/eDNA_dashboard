@@ -8,6 +8,7 @@ Observation Network (MBON).
 |---|---|
 | [`build_mbon_html.py`](build_mbon_html.py) | Reads Wilderlab ASV workbooks, Kraken2 reports, Ocean DNA Explorer (Tourmaline) feature tables and FAIRe station metadata (`.xlsx` / `.csv` / `.tsv` / `.json`) and writes a single self-contained HTML report: station map, cross-sample analysis, explorer, data table, metadata. |
 | [`ode_client.py`](ode_client.py) | Pulls projects (or sets of samples) from the [Ocean DNA Explorer](https://www.oceandnaexplorer.org): CLI, Python API, and a local bridge (`serve`) that the report's **Import from Ocean DNA Explorer** dialog uses for live search and import jobs with status. See [docs/ODE_IMPORT.md](docs/ODE_IMPORT.md). |
+| [`wilder_client.py`](wilder_client.py) | Pulls jobs from the [Wilderlab API](https://wilderlab.co/api-instructions) (signed requests with your keys) and public samples from [wilderlab.co/explore](https://wilderlab.co/explore) (no key), writes a report workbook plus **FAIRe sample / experimentRun / project sheets synthesized from the Wilderlab fields** (the API has no FAIRe checklist), and runs a token-protected local bridge for the report's **Import from Wilderlab** dialog. `--demo` uses a synthetic account. See [docs/WILDER_IMPORT.md](docs/WILDER_IMPORT.md). |
 | [`ingest.py`](ingest.py) | Loads the same inputs into the MBON Postgres schema ([`sql/create_tables.sql`](sql/create_tables.sql)) and writes report↔sample concordance files. |
 | [`api/`](api) + [`frontend/`](frontend) | Flask API + static dashboard (Vue/D3/Leaflet) for browsing the database, spreadsheets or Google Sheets. |
 | [`make_example_data.py`](make_example_data.py) | Regenerates the bundled **synthetic** example dataset in [`data/example/`](data/example). |
@@ -197,6 +198,7 @@ between the projects in the report, with ‹ › to step through them.
 python3 ode_client.py serve       # optional local bridge: live project list, caching (sample search also works without it)
 python3 ode_client.py catalog     # refresh data/ode_catalog.json (embedded in built reports)
 python3 ode_client.py pull noaa-aoml-mire --analysis MiFish --manifest --build
+python3 ode_client.py pull-all --build   # every ODE project -> data/projects + manifest + reports
 ```
 
 Without the bridge the dialog uses the catalog embedded at build time and downloads the
@@ -205,6 +207,36 @@ The GitHub Pages report can import too: it embeds a freshly fetched catalog, kee
 imports in memory only, and uses a bridge on the visitor's own computer if they start
 `python3 ode_client.py serve --no-store` (nothing is written to disk).
 Details, the HTTP routes and job JSON: [docs/ODE_IMPORT.md](docs/ODE_IMPORT.md).
+
+### Wilderlab jobs — live import with FAIRe metadata
+
+*🧬 Import from Wilderlab* (same places as the ODE import) lists your Wilderlab jobs,
+previews their samples on a map, shows which FAIRe terms the API can't supply, and
+imports the selection as an ASV layer. Wilderlab data is private, so the API keys stay
+in a local bridge on your computer; the report sends it a token instead.
+
+```bash
+python3 wilder_client.py login                 # store key / secret / X-API-Key (~/.wilderlab, mode 600)
+python3 wilder_client.py serve                 # bridge on :5052 — paste the printed token into the dialog once
+python3 wilder_client.py pull 601833 --project MyBay --manifest --build   # workbook + FAIRe TSVs + manifest rows
+python3 wilder_client.py faire-defaults > my_defaults.json                # fill FAIRe gaps once per project
+python3 wilder_client.py demo                  # synthetic account -> examples/wilderlab_demo_report.html
+```
+
+**Public samples (no key):** the same dialog's *🌏 Public samples (Explore)* tab maps
+every sample shared on [wilderlab.co/explore](https://wilderlab.co/explore) (~6,800,
+from a catalog snapshot embedded in the report) and imports a selection from their public
+reports (CC BY-NC 4.0) through the same bridge — no key or token needed:
+
+```bash
+python3 wilder_client.py public search --near=-41.29,174.78 --km 5
+python3 wilder_client.py public pull 532224 B74766 --project nz-streams --manifest --build
+python3 wilder_client.py public snippet        # refresh the catalog from explore.wilderlab.co (see docs)
+```
+
+The API tables saved as CSV (e.g. from R's `get_wilderdata()`), or public reports saved as
+`.html` / `<number>_taxon_results.csv`, can also be dropped on a report. Details, FAIRe
+field mapping and the HTTP routes: [docs/WILDER_IMPORT.md](docs/WILDER_IMPORT.md).
 
 ## Loading the database — `ingest.py`
 

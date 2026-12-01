@@ -36,6 +36,7 @@ Standard library only. Three ways to use it:
        python ode_client.py show noaa-aoml-mire            # analyses, samples, dates, extent
        python ode_client.py find-samples Horseshoe         # samples across projects
        python ode_client.py pull noaa-aoml-mire --analysis MiFish --manifest --build
+       python ode_client.py pull-all --build                # every project + manifest rows + reports
        python ode_client.py catalog                        # data/ode_catalog.json for reports
        python ode_client.py serve                          # local bridge for the HTML report
        python ode_client.py serve --no-store               # same, writing nothing to disk
@@ -195,13 +196,27 @@ def blank(v):
     return not s or bool(_BLANK_RE.match(s))
 
 
+# '#OTU ID', '#Feature ID', '#ASV ID' (QIIME / biom-convert exports): a header, not a comment
+BIOM_HEADER_RE = re.compile(r"^#\s*(OTU|ASV|Feature)[ _]?ID\b", re.I)
+
+
 def read_tsv(text):
     """FAIRe / Tourmaline text table -> (header, rows). '#' comment lines and
     blank lines are skipped; the delimiter is sniffed from the first line."""
     if isinstance(text, bytes):
         text = text.decode("utf-8-sig", errors="replace")
     text = text.lstrip("﻿")
-    lines = [ln for ln in text.splitlines() if ln.strip() and not ln.lstrip().startswith("#")]
+    lines = []
+    for ln in text.splitlines():
+        st = ln.lstrip()
+        if not st:
+            continue
+        if st.startswith("#"):
+            # QIIME / biom-convert tables put their header on a '#' line: '#OTU ID<TAB>lib1…'
+            if BIOM_HEADER_RE.match(st):
+                lines.append(st[1:].lstrip())
+            continue
+        lines.append(ln)
     if not lines:
         return [], []
     first = lines[0]
@@ -366,7 +381,7 @@ def subset_feature_table(text, keep_libs):
     if not hdr:
         return text
     hdr = list(hdr)
-    if not hdr[0]:
+    if not hdr[0] or _norm(hdr[0]) in ("otuid", "asvid", "featureid"):
         hdr[0] = "featureid"
     if keep_libs is None:
         idx = list(range(1, len(hdr)))
@@ -792,7 +807,9 @@ def manifest_rows(project, analyses, files, cruise=None):
     rows = []
     for tp, _xp, nm in files["tourmaline"]:
         a = next((x for x in analyses if x["analysis_run_name"] == nm), {})
-        rows.append({"sample_id": f"{slug(project['project_id'])}_{slug(a.get('short') or nm)}".lower(),
+        # one row per analysis; the analysis name keeps ids unique when a project has
+        # several analyses of the same marker (e.g. five 18S runs)
+        rows.append({"sample_id": f"{slug(project['project_id'])}__{slug(nm)}".lower(),
                      "run": nm, "project": project["project_id"], "cruise": cruise or "",
                      "metadata": "; ".join(fa), "ode_report": re.sub(r"-[A-Za-z0-9]{16,}\.tsv$|\.tsv$", "", Path(tp).name),
                      "disable": False, "platform": "Illumina"})
@@ -825,7 +842,7 @@ def add_manifest_rows(manifest_path, rows):
         ws.append(hdr)
     low = [_norm(h) for h in hdr]
     for need in ("ode_report",):
-        if need not in low:
+        if _norm(need) not in low:
             hdr.append(need)
             low.append(_norm(need))
             ws.cell(row=1, column=len(hdr), value=need)
@@ -869,6 +886,47 @@ def pull_project(client, project_id, dest=DEFAULT_PROJECTS, analyses=None, sampl
         result["manifestRows"] = rows
         result["manifestAdded"] = add_manifest_rows(manifest, rows)
     return result
+
+
+def pull_all(client, dest=DEFAULT_PROJECTS, manifest=None, only=None, exclude=None, trusted_only=False,
+             catalog_path=None, progress=None, log_fn=print):
+    """Every project that has analyses -> dest/<project_id>/ (see pull_project), then
+    one manifest update (one backup) for all of them. A project that fails is
+    reported and skipped; the rest continue. Returns a summary dict."""
+    projects = client.projects()
+    if catalog_path:
+        cat = {"version": 1, "source": client.base, "generatedAt": now_iso(),
+               "generator": f"ode_client.py {__version__}", "projects": projects}
+        Path(catalog_path).parent.mkdir(parents=True, exist_ok=True)
+        Path(catalog_path).write_text(json.dumps(cat, indent=1), encoding="utf-8")
+        log_fn(f"catalog: {catalog_path} ({len(projects)} projects)")
+    only = {x.strip() for x in (only or []) if x.strip()}
+    exclude = {x.strip() for x in (exclude or []) if x.strip()}
+    summary = {"pulled": [], "skipped": [], "failed": [], "manifestRows": [], "manifestAdded": 0}
+    for i, p in enumerate(projects, 1):
+        pid = p["project_id"]
+        if (only and pid not in only) or pid in exclude:
+            continue
+        chosen = pick_analyses(p, None, trusted_only)
+        if not chosen:
+            summary["skipped"].append((pid, "no analyses on Ocean DNA Explorer" if not p["analyses"]
+                                       else "no reviewed analyses"))
+            log_fn(f"[{i}/{len(projects)}] {pid}: skipped ({summary['skipped'][-1][1]})")
+            continue
+        log_fn(f"[{i}/{len(projects)}] {pid}: {len(chosen)} analysis(es), {p['counts'].get('samples')} samples")
+        try:
+            texts = download_all(client, p, chosen, progress=progress)
+            files = write_project_files(dest, p, chosen, texts)
+            pm = parse_project_metadata(texts.get("projectMetadata", ""))["project"] if texts.get("projectMetadata") else {}
+            rows = manifest_rows(p, chosen, files, pm.get("expedition_id") or pm.get("cruise_id"))
+            summary["manifestRows"] += rows
+            summary["pulled"].append((pid, len(files["tourmaline"]), files["dir"]))
+        except ODEError as e:
+            summary["failed"].append((pid, str(e)))
+            log_fn(f"    ✕ {pid}: {e}")
+    if manifest and summary["manifestRows"]:
+        summary["manifestAdded"] = add_manifest_rows(manifest, summary["manifestRows"])
+    return summary
 
 
 # ---------------------------------------------------------------- report runs (needs the builder)
@@ -1305,6 +1363,14 @@ def build_parser():
     s.add_argument("--manifest", nargs="?", const="__default__",
                    help="also add rows to report_manifest.xlsx (default <out>/report_manifest.xlsx)")
     s.add_argument("--build", action="store_true", help="then build reports/<project>.html")
+    s = sub.add_parser("pull-all", help="download EVERY project into data/projects/ and add them to the "
+                                         "report manifest (then build reports any time with build_mbon_html.py)")
+    s.add_argument("--out", default=str(DEFAULT_PROJECTS), help="projects folder (default data/projects)")
+    s.add_argument("--only", help="comma-separated project ids (default: all)")
+    s.add_argument("--exclude", help="comma-separated project ids to leave out")
+    s.add_argument("--no-manifest", action="store_true", help="don't touch report_manifest.xlsx")
+    s.add_argument("--build", action="store_true",
+                   help="then build reports/ocean_dna_explorer.html (all pulled projects) + one HTML per project")
     s = sub.add_parser("serve", help="run the local bridge used by the report's import dialog")
     s.add_argument("--host", default=BRIDGE_HOST)
     s.add_argument("--port", type=int, default=BRIDGE_PORT)
@@ -1393,6 +1459,38 @@ def main(argv=None):
                     cmd.append("--include-unmanifested")
                 out.write("  building: " + " ".join(cmd) + "\n")
                 return subprocess.call(cmd)
+        elif args.cmd == "pull-all":
+            client.cache_dir = None          # data/projects is the copy; don't keep a second one
+            man = None if args.no_manifest else Path(args.out) / "report_manifest.xlsx"
+            res = pull_all(client, args.out, man, (args.only or "").split(","), (args.exclude or "").split(","),
+                           args.trusted, catalog_path=DEFAULT_CATALOG, progress=_cli_progress,
+                           log_fn=lambda m: (sys.stderr.write(m + "\n"), sys.stderr.flush()))
+            if args.json:
+                json.dump({k: v for k, v in res.items() if k != "manifestRows"}, out, indent=1, default=str)
+            else:
+                out.write(f"\n✓ {len(res['pulled'])} project(s) downloaded to {args.out}\n")
+                for pid, n, d in res["pulled"]:
+                    out.write(f"   {pid}: {n} analysis table(s)\n")
+                for pid, why in res["skipped"]:
+                    out.write(f"   – {pid}: {why}\n")
+                for pid, why in res["failed"]:
+                    out.write(f"   ✕ {pid}: {why}\n")
+                if man:
+                    out.write(f"  manifest {man}: {res['manifestAdded']} row(s) added "
+                              f"({len(res['manifestRows']) - res['manifestAdded']} already there)\n")
+                pids = ",".join(p for p, _, _ in res["pulled"])
+                out.write(f"  build any time:  python3 build_mbon_html.py --projects {pids} "
+                          f"-o reports/ocean_dna_explorer.html --split\n" if pids else "")
+            if args.build and res["pulled"]:
+                cmd = [sys.executable, str(REPO_ROOT / "build_mbon_html.py"), "--projects",
+                       ",".join(p for p, _, _ in res["pulled"]), "--projects-dir", str(args.out),
+                       "-o", str(REPO_ROOT / "reports" / "ocean_dna_explorer.html"), "--split"]
+                if not man:
+                    cmd.append("--include-unmanifested")
+                out.write("  building: " + " ".join(cmd) + "\n")
+                rc = subprocess.call(cmd)
+                return rc or (1 if res["failed"] else 0)
+            return 1 if res["failed"] else 0
         elif args.cmd == "serve":
             if args.no_store:
                 client.cache_dir = None

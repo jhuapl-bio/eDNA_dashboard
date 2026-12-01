@@ -827,15 +827,16 @@ def load_wilder_uid_map(path):
     import pandas as pd
     ec.require_sheets(path, ["metadata"], "Wilder workbook")
     meta = pd.read_excel(path, sheet_name="metadata", header=None, engine="openpyxl")
-    # header row is the one containing 'UID' and 'ClientSampleID'
-    hidx = None
+    # header row is the one containing 'UID' and 'ClientSampleID' (newer
+    # Wilderlab exports call it 'SampleID' and add an empty 'SiteID')
+    hidx, client_col = None, None
     for i in range(min(len(meta), 40)):
         cells = {_norm(c) for c in meta.iloc[i].values if c is not None}
-        if "uid" in cells and "clientsampleid" in cells:
+        if "uid" in cells and ("clientsampleid" in cells or "sampleid" in cells):
             hidx = i
             break
     if hidx is None:
-        log.warning("%s: 'metadata' sheet has no UID + ClientSampleID header row",
+        log.warning("%s: 'metadata' sheet has no UID + ClientSampleID/SampleID header row",
                     Path(path).name)
         return {}
     sub = meta.iloc[hidx + 1:].reset_index(drop=True)
@@ -848,7 +849,7 @@ def load_wilder_uid_map(path):
             uid = uid[:-2]
         if not uid or uid.lower() == "nan":
             continue
-        client = r.get("ClientSampleID")
+        client = r.get("ClientSampleID") if "ClientSampleID" in sub.columns else r.get("SampleID")
         out[uid] = str(client).strip() if pd.notna(client) and str(client).strip() else ""
     return out
 

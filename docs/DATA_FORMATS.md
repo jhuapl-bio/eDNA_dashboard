@@ -76,6 +76,23 @@ The older **Wilder_02** export (separate `WilderlabSamples*.csv` + `WilderlabTax
 [+ a detections table with `SID`, `TaxID`, reads]) is read with
 `--include-unmanifested --include-wilder02`.
 
+### Wilderlab API workbook (`wilder/WLM<JobID>_api.xlsx`)
+
+Written by `wilder_client.py pull` from the Wilderlab API (see
+[WILDER_IMPORT.md](WILDER_IMPORT.md)). Same `metadata` + `aggregated` layout as a portal
+workbook (so every reader above handles it), with `Source: Wilderlab API …` in the
+metadata key rows, `ClientSampleID` = the FAIRe `samp_name`, and two extra sheets:
+`lineage` (`TaxID`, `Name`, `Rank`, `Group`, `domain` … `species`) and `records` (the raw
+API records + `samp_name`). The builder adds lineages, common names and job / panel /
+FAIRe project fields to layers built from it, and reads the synthesized
+`faire/<project>_sampleMetadata.tsv` for coordinates and sample fields when the folder
+has no other station sheet.
+
+Public Explore samples pulled with `wilder_client.py public pull` use the same layout with
+`WLMpublic_api.xlsx` (JobID `public`); `data/wilder_public_catalog.json` is the Explore map's
+sample catalog (compact rows: kind, id, lat, lon, analysis index, replicates, report key,
+reference, gold standard) that reports embed as `wilderPublicCatalog`.
+
 ### experimentRunMetadata / projectMetadata
 
 * `experimentRunMetadata`: `samp_name`, `assay_name`, **`lib_id`**, `seq_run_id`, … —

@@ -246,3 +246,40 @@ def test_builder_ode_no_store_option(tmp_path):
         assert B._attach_ode_catalog({"runs": []})["odeOptions"] == {"persist": False}
     finally:
         B.ODE_PERSIST = old
+
+
+def test_pull_all_updates_manifest_and_builds(client, tmp_path):
+    out = tmp_path / "projects"
+    man = out / "report_manifest.xlsx"
+    res = oc.pull_all(client, out, man, catalog_path=tmp_path / "cat.json", log_fn=lambda m: None)
+    assert sorted(p for p, _, _ in res["pulled"]) == [REEF, SHELF] and not res["failed"]
+    assert res["manifestAdded"] == 4 and json.loads((tmp_path / "cat.json").read_text())["projects"]
+    import openpyxl
+    hdr = [c.value for c in openpyxl.load_workbook(man).worksheets[0][1]]
+    assert hdr.count("ode_report") == 1
+    assert oc.pull_all(client, out, man, log_fn=lambda m: None)["manifestAdded"] == 0      # idempotent
+    import build_mbon_html as B
+    html = tmp_path / "ode.html"
+    assert B.main(["--projects-dir", str(out), "-o", str(html), "--no-icons", "--no-ode-catalog",
+                   "--log-file", "-", "-q"]) == 0
+    import re
+    d = json.loads(re.search(r"/\*@@MBON_DATA_START@@\*/(.*?)/\*@@MBON_DATA_END@@\*/", html.read_text(), re.S).group(1))
+    labels = sorted(r["label"] for r in d["runs"])
+    assert labels == [f"{REEF} · 12S", f"{REEF} · MiFish", f"{SHELF} · MiFish", f"{SHELF} · Riaz"]
+
+
+def test_biom_style_header_is_kept(tmp_path):
+    """QIIME / biom-convert tables put the header on a '#OTU ID' line (some ODE analyses);
+    it must not be dropped as a comment (that made the first data row the header)."""
+    txt = ("# Constructed from biom file\n#OTU ID\tLIB_A_18S\tLIB_B_18S\tLIB_C_18S\n"
+           "f1aa\t293.0\t234.0\t293.0\nf2bb\t0.0\t5.0\t0.0\n")
+    hdr, rows = oc.read_tsv(txt)
+    assert hdr == ["OTU ID", "LIB_A_18S", "LIB_B_18S", "LIB_C_18S"] and len(rows) == 2
+    sub = oc.subset_feature_table(txt, None)
+    assert sub.splitlines()[0] == "featureid\tLIB_A_18S\tLIB_B_18S\tLIB_C_18S" and len(sub.splitlines()) == 3
+    import build_mbon_html as B
+    p = tmp_path / "table_demo_18s-Ab12Cd34Ef56Gh78Ij90.tsv"
+    p.write_text(txt)
+    df = B.read_ode_table(p)
+    assert list(df.columns) == ["LIB_A_18S", "LIB_B_18S", "LIB_C_18S"] and df.loc["f1aa", "LIB_C_18S"] == 293
+    assert B.ode_file_role(p) == "table"
