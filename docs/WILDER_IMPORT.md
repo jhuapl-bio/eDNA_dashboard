@@ -92,6 +92,18 @@ layers as API jobs. Public layers are labelled with their licence and report lin
    in hand (typically 6–15 MB per report), and caches the parsed result (a few kB) in
    `data/wilder_cache/public/`. Or download them yourself and drop them on the report.
 
+**On the website (GitHub Pages) or any copy without a bridge:** the catalog snapshot is
+committed (`data/wilder_public_catalog.json` is the one file under `data/` that isn't
+git-ignored) and embedded by the Pages build, so the public map and selection work there.
+After *Preview & import*, the dialog lists each selected report with a *report ↗* link and
+a drop zone: open each report, click **CSV** above its *Taxon Results* table (saves
+`<number>_taxon_results.csv`, a few kB) or save the whole page (.html — also keeps the
+collection date, environment and volume), and drop the files on the dialog or use
+*choose files*. Each file is matched to its selected sample (✓ received), and *Import*
+builds one layer from the received ones, with coordinates from the catalog. Files that
+don't belong to the selection are listed and skipped. Imports on the website stay in the
+visitor's browser only.
+
 **In the report:** *🧬 Import from Wilderlab* → *🌏 Public samples (Explore)*
 (`report.html#wilder=public` opens it there). The map shows every public sample
 (gold-standard batches in yellow); zoom to an area — the list follows the map view —

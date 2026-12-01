@@ -37,6 +37,9 @@ jobs:
         continue-on-error: true
         run: python ode_client.py --cache "" catalog -o "$RUNNER_TEMP/ode_catalog.json"
       - name: Build example report
+        # The committed Wilderlab Explore catalog (data/wilder_public_catalog.json; refresh with
+        # `wilder_client.py public catalog --import`) gives the Wilderlab dialog its public-sample
+        # map; visitors add the selected reports' files themselves (no bridge on the website).
         env: { EDNA_LOG_FILE: "-" }
         # --ode-no-store: imports made on the published page stay in the visitor's
         # memory only (nothing kept in their browser); a reload removes them.
@@ -44,6 +47,7 @@ jobs:
           mkdir -p _site
           python build_mbon_html.py --example --validate
           python build_mbon_html.py --example --ode-no-store --ode-catalog "$RUNNER_TEMP/ode_catalog.json" \
+            --wilder-public-catalog data/wilder_public_catalog.json \
             -o _site/example_report.html
       - name: Add extra pages
         run: |
