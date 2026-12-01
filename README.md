@@ -85,7 +85,7 @@ project folder (`data/projects/MBON`) or at the shorthand `data/MBON`; the last 
 resolve to the root and restrict the build to that project. `outputs/` and
 `reports/` are both git-ignored, so per-project builds never get committed.
 
-The report has Cross-Sample, Map, Explore, **Comparison**, **Depth & Environment**, Data Table and Metadata tabs:
+The report has Cross-Sample, Map, Explore, **Comparison**, **Contrast**, **Depth & Environment**, **Metadata & Plots** and Data Table tabs:
 
 - **Map** — a *Map options* panel offers keyless basemaps (Esri Ocean bathymetry — the default — / Light Gray /
   Satellite / Topographic, GEBCO bathymetry, vector coastlines,
@@ -149,6 +149,31 @@ The report has Cross-Sample, Map, Explore, **Comparison**, **Depth & Environment
   the chosen value are left out (and counted in a note); controls are excluded by default.
   Large selections collapse to a few chips plus *Manage selection*, a searchable
   tick-list filtered to all / selected / not selected.
+- **Metadata & Plots** — every sample's metadata as an editable table plus a dashboard of
+  linked plots (*Table*, *Table + Plots* — stacked or side by side — or *Plots*).
+  *Import metadata…* adds your own columns from CSV / TSV / Excel / JSON or a pasted table
+  (CTD casts, weather, lab results, field notes…). Rows are matched to samples by sample ID
+  (any identifier column; *Loose matching* ignores case and punctuation), station, cruise,
+  collection date or station + date. For date series pick *the nearest row within ± N days*,
+  *rows in the N days up to sampling* (e.g. 3-day rainfall) or *rows within ± N days*, and
+  per column how several rows combine (mean / median / sum / min / max / first). The table
+  edits like a spreadsheet (double-click or just type; Enter / Tab / arrows; Delete clears;
+  paste a block from Excel; Ctrl/⌘+Z undoes), and columns can be added (blank, one value,
+  a formula such as `[temp] * 1.8 + 32` or `if([salinity] < 30, "brackish", "marine")`, or
+  *Bin into classes*), renamed, retyped, hidden, deleted and dragged into a new order (also
+  in *☰ Columns*). Each header shows the column's distribution and how full it is — click it
+  to plot that column. Plot types: scatter (trend line with Pearson r / Spearman ρ), line,
+  bar (grouped / stacked / 100 %, error bars), histogram, box / violin (Kruskal–Wallis),
+  radar, heatmap and correlation matrix (click a cell for that pair's scatter). Axes can be
+  any column, a built-in (cruise, date, month, season, depth class, sample depth…) or an eDNA
+  measure (richness, Shannon, Simpson, evenness, total reads, % reads of one organism or one
+  taxonomic group). Brush a scatter or click a bar / box / cell to select samples: the
+  selection lights up in the table and every plot and can be tagged as a column, given a
+  value, hidden in all tabs, kept alone or sent to **Contrast** as set A vs the rest. Plots
+  download as SVG / PNG / CSV; the table as CSV / TSV / XLSX or as an upload template. Your
+  columns and edits are written into the samples' metadata — so *Sample grouping*, Depth &
+  Environment and the map popups see them — and are saved in the browser per report file;
+  *Export → Save workspace* carries them to another browser or a colleague.
 - **Data coverage** — the Filters panel (open whenever a report is launched; » or the
   edge tab collapses it) flags samples missing **ASV** reads, and — when the Kraken2 view
   is selected — samples missing **Kraken2** reads, by comparing each project's ASV and
