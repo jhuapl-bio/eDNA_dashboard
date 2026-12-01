@@ -1773,9 +1773,9 @@ def _http(url, headers=None, method="GET", timeout=60):
 
 
 class PublicReports:
-    """Fetch + parse public reports (ranged reads from the end; parsed results cached)."""
+    """Fetch + parse public reports (ranged reads from the end; cache_dir=None — the default — keeps nothing on disk)."""
 
-    def __init__(self, base=None, cache_dir=DEFAULT_CACHE, timeout=60, chunk=3 << 20, demo_dir=None):
+    def __init__(self, base=None, cache_dir=None, timeout=60, chunk=3 << 20, demo_dir=None):
         self.demo_dir = Path(demo_dir) if demo_dir else None
         self.base = ("demo://examples/wilderlab_demo/public/reports/" if self.demo_dir else
                      (base or os.getenv("WILDERLAB_PUBLIC_BASE") or PUBLIC_REPORT_BASE).rstrip("/") + "/")
@@ -1951,120 +1951,6 @@ def public_payload(entries, reports, taxonomy=None, project=None, defaults=None)
             "records": {"public": records}, "lineage": lin,
             "faire": {"completeness": faire["completeness"], "sample": faire["sample"]},
             "license": PUBLIC_LICENSE, "entries": entries}
-
-
-# ---------------------------------------------------------------- public mirror (static sites)
-MIRROR_FIELDS = ("key", "url", "kind", "info", "samples", "tici", "notes", "taxa", "fetchedAt")
-FAILED_RETRY_DAYS = 7
-
-
-def prefetch_public(cat, reports_client, workers=6, time_budget=None, max_new=None, out=None):
-    """Read (and cache) every public report of the catalog that isn't cached yet, in parallel,
-    stopping after time_budget seconds / max_new new reports — re-run to continue. Reports
-    that failed are retried after FAILED_RETRY_DAYS days. Returns counts."""
-    from concurrent.futures import ThreadPoolExecutor, as_completed
-    out = out or sys.stderr
-    cache = reports_client.cache
-    if not cache:
-        raise WilderError("prefetch needs a cache directory", 400)
-    cache.mkdir(parents=True, exist_ok=True)
-    failed_p = cache / "_failed.json"
-    try:
-        failed = json.loads(failed_p.read_text(encoding="utf-8")) if failed_p.is_file() else {}
-    except ValueError:
-        failed = {}
-    now = time.time()
-    recent = {k for k, v in failed.items()
-              if now - datetime.fromisoformat(str(v).replace("Z", "+00:00")).timestamp() < FAILED_RETRY_DAYS * 86400}
-    keys, seen = [], set()
-    for e in cat["samples"]:
-        k = e.get("report")
-        if not k or k in seen or not PUBLIC_KEY_RE.match(k):
-            continue
-        seen.add(k)
-        hit = reports_client._cached(k)
-        if (hit and not hit.get("partial")) or k in recent:
-            continue
-        keys.append(k)
-    todo = keys[:max_new] if max_new else keys
-    deadline = now + time_budget if time_budget else None
-    stats = {"catalog": len(seen), "missing": len(keys), "fetched": 0, "failed": 0, "bytes": 0, "stopped": False}
-    out.write(f"public prefetch: {len(seen)} reports in the catalog, {len(keys)} not cached yet"
-              f"{f' (doing at most {len(todo)})' if len(todo) < len(keys) else ''}\n")
-    lock = threading.Lock()
-    failed_before = dict(failed)
-    abort = []          # set when nothing works at all (network down / blocked): stop, record nothing
-
-    def one(k):
-        if abort or (deadline and time.time() > deadline):
-            return k, None, "skipped"
-        try:
-            r = reports_client.get(k, use_cache=False)
-            return k, r, None
-        except Exception as e:      # noqa: BLE001
-            return k, None, str(e)
-
-    with ThreadPoolExecutor(max_workers=max(1, workers)) as ex:
-        futs = [ex.submit(one, k) for k in todo]
-        for i, f in enumerate(as_completed(futs), 1):
-            k, r, err = f.result()
-            with lock:
-                if err == "skipped":
-                    stats["stopped"] = True
-                    continue
-                if err:
-                    stats["failed"] += 1
-                    failed[k] = now_iso()
-                    log.warning("public report %s: %s", k, err)
-                    if not stats["fetched"] and stats["failed"] >= 20 and not abort:
-                        abort.append(err)
-                        out.write(f"  the first {stats['failed']} reports all failed — stopping without marking them "
-                                  f"(is {reports_client.base} reachable?)\n")
-                        failed = dict(failed_before)
-                else:
-                    stats["fetched"] += 1
-                    stats["bytes"] += r.get("bytesRead") or 0
-                    failed.pop(k, None)
-                if not abort and (i % 25 == 0 or i == len(todo)):
-                    out.write(f"  {i}/{len(todo)} · {stats['fetched']} ok · {stats['failed']} failed · "
-                              f"{stats['bytes'] / 1e9:.1f} GB read\n")
-                    failed_p.write_text(json.dumps(failed), encoding="utf-8")
-    if abort:
-        failed = failed_before
-    failed_p.write_text(json.dumps(failed), encoding="utf-8")
-    stats["aborted"] = bool(abort)
-    if stats["stopped"] and not abort:
-        out.write("  time budget reached — run again to continue\n")
-    return stats
-
-
-def export_public_mirror(cat, reports_client, dest):
-    """Write the cached, complete reports of the catalog as <dest>/<key>.json (the fields the
-    report page needs) + <dest>/index.json, for a static site: the page fetches them from its
-    own origin, so no bridge and no CORS are needed."""
-    dest = Path(dest)
-    dest.mkdir(parents=True, exist_ok=True)
-    keys, seen = [], set()
-    for e in cat["samples"]:
-        k = e.get("report")
-        if not k or k in seen:
-            continue
-        seen.add(k)
-        hit = reports_client._cached(k)
-        if not hit or hit.get("partial") or not hit.get("taxa"):
-            continue
-        (dest / f"{k}.json").write_text(json.dumps({f: hit.get(f) for f in MIRROR_FIELDS}, separators=(",", ":")),
-                                        encoding="utf-8")
-        keys.append(k)
-    idx = {"version": 1, "builtAt": now_iso(), "catalogCapturedAt": cat.get("capturedAt"),
-           "license": PUBLIC_LICENSE, "source": PUBLIC_REPORT_BASE, "keys": keys}
-    (dest / "index.json").write_text(json.dumps(idx, separators=(",", ":")), encoding="utf-8")
-    (dest / "README.txt").write_text(
-        "Parsed taxon tables and sample information from Wilderlab's public eDNA sample reports\n"
-        f"({PUBLIC_REPORT_BASE}<key>.html), as shown on https://wilderlab.co/explore.\n"
-        f"License: {PUBLIC_LICENSE}. Attribution: Wilderlab NZ Ltd. Non-commercial use only.\n"
-        "Generated by eDNA_processing/wilder_client.py public prefetch.\n", encoding="utf-8")
-    return keys
 
 
 def pull_public(entries, reports_client, project, dest=DEFAULT_PROJECTS, taxonomy=None, defaults=None,
@@ -2311,7 +2197,7 @@ class BridgeAPI:
         self.public_catalog_path = Path(public_catalog_path) if public_catalog_path else (
             demo_pub / "catalog.json" if self.client.demo else PUBLIC_CATALOG)
         self.public_reports = public_reports or PublicReports(
-            cache_dir=None if self.client.demo else DEFAULT_CACHE,
+            cache_dir=None,     # reports are read live on every import; nothing is kept on disk
             demo_dir=demo_pub / "reports" if self.client.demo else None)
         self._pub = None
         self.jobs = JobManager(self.client, projects_dir, store=store, defaults=defaults,
@@ -2563,7 +2449,7 @@ def _cli_public(args, client, defaults, out):
         out.write(f"✓ {len(cat['samples'])} public samples/batches → {p}\n")
         return 0
     cat = load_public_catalog(cat_path)
-    reps = PublicReports(cache_dir=None if client.demo else DEFAULT_CACHE,
+    reps = PublicReports(cache_dir=None,   # read live, never cached
                          demo_dir=DEMO_DIR / "public" / "reports" if client.demo else None)
     near = tuple(float(x) for x in args.near.split(",")) if args.near else None
     bbox = tuple(float(x) for x in args.bbox.split(",")) if args.bbox else None
@@ -2574,16 +2460,6 @@ def _cli_public(args, client, defaults, out):
         for (k, a), n in sorted(c.items()):
             out.write(f"  {k:<6} {a or '-':<14} {n}\n")
         out.write(f"  license: {PUBLIC_LICENSE}\n")
-        return 0
-    if args.action == "prefetch":
-        if args.workers or args.time_budget or args.max or not args.mirror:
-            st = prefetch_public(cat, reps, workers=args.workers or 6, time_budget=args.time_budget,
-                                 max_new=args.max, out=out)
-            out.write(f"✓ {st['fetched']} report(s) read ({st['bytes'] / 1e9:.2f} GB), {st['failed']} failed, "
-                      f"{st['missing'] - st['fetched'] - st['failed']} still to do\n")
-        if args.mirror:
-            keys = export_public_mirror(cat, reps, args.mirror)
-            out.write(f"✓ mirror: {len(keys)} of {len(cat['samples'])} reports → {args.mirror}\n")
         return 0
     if args.action == "search" or (args.action == "pull" and args.all):
         hits = search_public(cat, near, args.km, bbox, args.text, args.analysis, True if args.gold else None,
@@ -2688,10 +2564,9 @@ def build_parser():
     sub.add_parser("faire-defaults", help="print a starter defaults JSON for --faire-defaults")
     s = sub.add_parser("public", help="public samples from wilderlab.co/explore (no API key needed)",
                        description="Public Wilderlab Explore samples: catalog snapshot, search, reports, pull.")
-    s.add_argument("action", choices=["catalog", "search", "show", "pull", "prefetch", "snippet"],
+    s.add_argument("action", choices=["catalog", "search", "show", "pull", "snippet"],
                    help="catalog: show / --import the snapshot; search: filter it; show: read one report; "
-                        "pull: reports -> data/projects/<project>/; prefetch: read + cache every catalog report "
-                        "(and --mirror DIR for a static site); snippet: print the browser export snippet")
+                        "pull: reports -> data/projects/<project>/; snippet: print the browser export snippet")
     s.add_argument("ids", nargs="*", help="sample / batch ids (B74766 for a batch), report keys or report URLs")
     s.add_argument("--import", dest="import_file", help="(catalog) a JSON exported from explore.wilderlab.co")
     s.add_argument("--catalog", help=f"catalog file (default {PUBLIC_CATALOG}; env WILDERLAB_PUBLIC_CATALOG)")
@@ -2710,11 +2585,6 @@ def build_parser():
     s.add_argument("--overrides")
     s.add_argument("--manifest", nargs="?", const="__default__")
     s.add_argument("--build", action="store_true")
-    s.add_argument("--workers", type=int, help="(prefetch) parallel downloads (default 6)")
-    s.add_argument("--time-budget", type=float, help="(prefetch) stop starting new reports after this many seconds")
-    s.add_argument("--max", type=int, help="(prefetch) read at most this many new reports")
-    s.add_argument("--mirror", help="(prefetch) write the cached reports as <DIR>/<key>.json + index.json "
-                                    "for a static site (alone: export only, no downloads)")
     s = sub.add_parser("serve", help="run the local bridge used by the report's Wilderlab dialog")
     s.add_argument("--host", default=BRIDGE_HOST)
     s.add_argument("--port", type=int, default=BRIDGE_PORT)
