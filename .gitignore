@@ -6,6 +6,8 @@ data/example/**/~$*
 data/projects/
 # generated output
 reports/
+# ...except the committed Wilder Lab public demo reports (needed by tests/CI)
+!examples/wilderlab_demo/public/reports/
 outputs/
 logs/
 *.log
