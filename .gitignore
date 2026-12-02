@@ -1,6 +1,8 @@
 # --- data: only the synthetic example data is committed ---
 data/*
 !data/README.md
+# Wilderlab Explore public catalog snapshot (public metadata only) — embedded in the Pages site
+!data/wilder_public_catalog.json
 !data/example/
 data/example/**/~$*
 data/projects/

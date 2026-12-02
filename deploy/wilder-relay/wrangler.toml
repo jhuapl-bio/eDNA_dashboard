@@ -1,0 +1,11 @@
+# Deploy:  cd deploy/wilder-relay && npx wrangler login && npx wrangler deploy
+# Then set the printed https://wilder-relay.<you>.workers.dev URL as the GitHub repository
+# variable WILDER_RELAY_URL (Settings → Secrets and variables → Actions → Variables).
+name = "wilder-relay"
+main = "worker.js"
+compatibility_date = "2026-11-01"
+workers_dev = true
+
+[vars]
+# Pages that may use the relay from a browser (comma-separated; "*" = any).
+ALLOWED_ORIGINS = "https://jhuapl-bio.github.io, http://localhost:8000, http://127.0.0.1:8000"

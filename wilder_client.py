@@ -1773,9 +1773,9 @@ def _http(url, headers=None, method="GET", timeout=60):
 
 
 class PublicReports:
-    """Fetch + parse public reports (ranged reads from the end; parsed results cached)."""
+    """Fetch + parse public reports (ranged reads from the end; cache_dir=None — the default — keeps nothing on disk)."""
 
-    def __init__(self, base=None, cache_dir=DEFAULT_CACHE, timeout=60, chunk=3 << 20, demo_dir=None):
+    def __init__(self, base=None, cache_dir=None, timeout=60, chunk=3 << 20, demo_dir=None):
         self.demo_dir = Path(demo_dir) if demo_dir else None
         self.base = ("demo://examples/wilderlab_demo/public/reports/" if self.demo_dir else
                      (base or os.getenv("WILDERLAB_PUBLIC_BASE") or PUBLIC_REPORT_BASE).rstrip("/") + "/")
@@ -2197,7 +2197,7 @@ class BridgeAPI:
         self.public_catalog_path = Path(public_catalog_path) if public_catalog_path else (
             demo_pub / "catalog.json" if self.client.demo else PUBLIC_CATALOG)
         self.public_reports = public_reports or PublicReports(
-            cache_dir=None if self.client.demo else DEFAULT_CACHE,
+            cache_dir=None,     # reports are read live on every import; nothing is kept on disk
             demo_dir=demo_pub / "reports" if self.client.demo else None)
         self._pub = None
         self.jobs = JobManager(self.client, projects_dir, store=store, defaults=defaults,
@@ -2449,7 +2449,7 @@ def _cli_public(args, client, defaults, out):
         out.write(f"✓ {len(cat['samples'])} public samples/batches → {p}\n")
         return 0
     cat = load_public_catalog(cat_path)
-    reps = PublicReports(cache_dir=None if client.demo else DEFAULT_CACHE,
+    reps = PublicReports(cache_dir=None,   # read live, never cached
                          demo_dir=DEMO_DIR / "public" / "reports" if client.demo else None)
     near = tuple(float(x) for x in args.near.split(",")) if args.near else None
     bbox = tuple(float(x) for x in args.bbox.split(",")) if args.bbox else None

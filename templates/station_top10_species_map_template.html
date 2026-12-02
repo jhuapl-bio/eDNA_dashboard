@@ -2639,6 +2639,12 @@
     .wlp-leg i.g { background: #fde68a; border-color: #7a5b00; }
     .wlp-leg i.x { background: #6aa84f; border-color: #1f3d1b; }
     .wlp-prev .odex-slist { max-height: 280px; margin-bottom: .6rem; }
+    .wlp-drop { margin: .2rem 0 .7rem; border: 1.5px dashed #9cc3b6; border-radius: 10px; padding: .7rem .85rem; font-size: .8rem; text-align: center; background: #f6fbf9; }
+    .wlx-drag .wlp-drop { border-color: var(--odex); background: #e6f4ef; }
+    .wlp-drop label { color: var(--odex); text-decoration: underline; cursor: pointer; }
+    .wlp-drop .cnt { display: block; margin-top: .25rem; font-weight: 600; }
+    .wlp-drop ol { text-align: left; margin: .45rem auto 0; max-width: 620px; padding-left: 1.2rem; color: var(--odex-mut); }
+    .wlp-dropmsg { font-size: .74rem; color: #9a3412; margin: -.35rem 0 .6rem; }
     </style>
 </head>
 <body>
@@ -21281,7 +21287,7 @@
         WLX.conn = { mode: "bridge", url: url, info: h, demo: h.mode === "demo" }; wlxPaintConn(); return WLX.conn;
       }, function () { return next(); });
     };
-    WLX.connP = Promise.resolve().then(next);
+    WLX.connP = Promise.resolve().then(next).then(function (conn) { return wlxRelayCheck().then(function () { wlxPaintConn(); return conn; }); });
     return WLX.connP;
   }
   function wlxConnLabel(c) {
@@ -21291,6 +21297,7 @@
       : { cls: "ok", txt: "Live · local bridge", tip: "wilder_client.py serve at " + c.url + " — signs requests to the Wilderlab API with your keys" };
     if (c.mode === "locked") return { cls: "warn", txt: "Bridge needs its token", tip: "A Wilderlab bridge is running at " + c.url + " but this page hasn't given it the token yet" };
     if (c.mode === "demo") return { cls: "warn", txt: "Demo account · in this report", tip: "No bridge running — using the synthetic account embedded in this demo report" };
+    if (WLX.relayOk) return { cls: "warn", txt: "Public samples via relay", tip: "No local bridge, but public reports are read live through the Wilderlab relay at " + wlxRelay() + " (it stores nothing). Your own jobs need the bridge." };
     return { cls: "bad", txt: "Offline", tip: "No Wilderlab bridge answered on 127.0.0.1:5052" };
   }
   function wlxPaintConn() {
@@ -21381,7 +21388,9 @@
     bg.addEventListener("dragleave", function (e) { if (e.target === bg) bg.classList.remove("wlx-drag"); });
     bg.addEventListener("drop", function (e) {
       if (!e.dataTransfer || !e.dataTransfer.files || !e.dataTransfer.files.length) return;
-      e.preventDefault(); e.stopPropagation(); bg.classList.remove("wlx-drag"); wlxClose(); handleFiles(e.dataTransfer.files);
+      e.preventDefault(); e.stopPropagation(); bg.classList.remove("wlx-drag");
+      if (WLX.view === "preview" && WLX.prev && WLX.prev.public && wlxPubFilesMode()) { wlxPubCollect(e.dataTransfer.files); return; }
+      wlxClose(); handleFiles(e.dataTransfer.files);
     });
     return bg;
   }
@@ -21435,14 +21444,18 @@
       '<p class="odex-hp">It prints a <b>bridge token</b> — paste it below once (this browser remembers it). No keys yet? <code>' + wlxEsc(wlxServeCmd(true)) + "</code> serves a synthetic demo account.</p>" +
       '<label class="odex-hp">Bridge token <input type="text" id="wlx-tok" value="' + wlxEsc(wlxToken()) + '" placeholder="e.g. 1a2b3c-4d5e6f-7a8b9c" autocomplete="off" spellcheck="false"></label>' +
       '<label class="odex-hp">Bridge URL <input type="text" id="wlx-burl" value="' + wlxEsc(cur) + '" placeholder="http://127.0.0.1:5052/api/wilderlab"></label>' +
+      '<p class="odex-hp">Public samples can also be read live, with no bridge, through a <b>Wilderlab relay</b> (a small stateless Cloudflare Worker — <code>deploy/wilder-relay/</code>; it stores nothing).' + ((window.mbonData || {}).wilderRelay ? " This report comes with one." : "") + "</p>" +
+      '<label class="odex-hp">Relay URL <input type="text" id="wlx-relay" value="' + wlxEsc(wlxRelay()) + '" placeholder="https://wilder-relay.&lt;you&gt;.workers.dev" spellcheck="false"></label>' +
       '<div class="row"><button class="cancel">Close</button><button class="primary">Connect</button></div></div>';
     document.body.appendChild(bg);
     bg.querySelector(".cancel").addEventListener("click", function () { bg.remove(); });
     bg.addEventListener("click", function (e) { if (e.target === bg) bg.remove(); });
     odexWireCopy(bg);
     bg.querySelector(".primary").addEventListener("click", function () {
-      var u = bg.querySelector("#wlx-burl").value.trim(), t = bg.querySelector("#wlx-tok").value.trim();
+      var u = bg.querySelector("#wlx-burl").value.trim(), t = bg.querySelector("#wlx-tok").value.trim(), rl = bg.querySelector("#wlx-relay").value.trim().replace(/\/+$/, "");
       try {
+        if (rl && rl !== ((window.mbonData || {}).wilderRelay || "").replace(/\/+$/, "")) localStorage.setItem("mbon.wilder.relay", rl); else localStorage.removeItem("mbon.wilder.relay");
+        WLX.relayOff = !rl;
         if (u) localStorage.setItem("mbon.wilder.bridge", u); else localStorage.removeItem("mbon.wilder.bridge");
         if (t) localStorage.setItem("mbon.wilder.token", t); else localStorage.removeItem("mbon.wilder.token");
       } catch (e) { /* ignore */ }
@@ -21876,7 +21889,7 @@
     var icon = J.state === "running" ? '<span class="odex-spin lg"></span>' : '<span class="odex-big ' + (J.state === "done" ? "ok" : J.state === "cancelled" ? "info" : "bad") + '">' + (J.state === "done" ? "✓" : J.state === "cancelled" ? "–" : "✕") + "</span>";
     var ttl = J.state === "running" ? "Importing " + J.name : J.state === "done" ? "Imported " + J.name : J.state === "cancelled" ? "Import cancelled" : "Import failed";
     var html = '<div class="odex-ih ' + J.state + '">' + icon + '<div><div class="t">' + wlxEsc(ttl) + '</div><div class="msg">' + wlxEsc(J.message || "") + "</div>" +
-      '<div class="via">' + (J.public ? (J.via === "demo" ? "synthetic public reports in this report" : "public reports read by the local bridge (no key)") :
+      '<div class="via">' + (J.public ? (J.via === "demo" ? "synthetic public reports in this report" : J.via === "files" ? "public report files added on this page" : J.via === "relay" ? "public reports read live through the Wilderlab relay (nothing stored)" : J.via === "relay+files" ? "public reports from the relay and from files (nothing stored)" : "public reports read by the local bridge (no key)") :
         J.via === "demo" ? "synthetic demo account in this report" : J.via === "demo-bridge" ? "demo account via the local bridge" : "via the local bridge (your API keys never reach this page)") +
       (J.public ? "" : " · " + (J.subset ? J.uids.length + " selected sample(s)" : "all samples")) + " · project <b>" + wlxEsc(J.project) + "</b></div></div></div>" +
       '<div class="odex-ibar' + (J.state === "error" ? " bad" : J.state === "done" ? " ok" : "") + '"><i style="width:' + wlxOverall().toFixed(1) + '%"></i></div>' +
@@ -22205,7 +22218,8 @@
     if (P.busy || (!P.cat && !P.catErr)) { body.innerHTML = head + odexStateHtml("busy", "Loading the public sample catalog…", ""); wlxFoot(""); return; }
     if (!P.cat) {
       body.innerHTML = head + odexStateHtml("info", "No public catalog available",
-        "This report was built without the Wilderlab Explore catalog and no bridge is running. Start <code>python3 wilder_client.py serve</code> (no API key needed for public data), or rebuild the report after <code>python3 wilder_client.py public catalog --import …</code> (docs/WILDER_IMPORT.md).",
+        "This report was built without the Wilderlab Explore catalog and no bridge is running. You can still import public reports: open a sample on <a href=\"https://wilderlab.co/explore\" target=\"_blank\" rel=\"noopener\">wilderlab.co/explore</a>, open its report, save it (.html) or click the CSV button above its <i>Taxon Results</i> table, and drop the file on this window (without the catalog a taxon CSV has no coordinates). " +
+        "For the map and one-click import, start <code>python3 wilder_client.py serve</code> (no API key needed for public data), or rebuild the report after <code>python3 wilder_client.py public catalog --import …</code> (docs/WILDER_IMPORT.md).",
         '<div class="odex-row"><button type="button" class="odex-btn pri" data-act="retry">↻ Retry</button></div>');
       wlxFoot(""); return;
     }
@@ -22296,23 +22310,33 @@
     var body = document.getElementById("wlx-body"), p = WLX.prev, c = WLX.conn || {}, ents = p.entries || [];
     wlxDestroyMap(); wlxPubDestroyMap();
     var b = wlxPubBridge(), demoData = c.mode === "demo" ? wlxDemoData() : null, canDemo = !!(demoData && demoData.publicReports);
-    var can = !!b || canDemo;
+    var files = !b && !canDemo, got = WLX.pub.got, nGot = ents.filter(function (e) { return got[e.report]; }).length;
+    var relay = files && wlxRelay() && WLX.relayOk !== false ? wlxRelay() : "";
+    var can = !!b || canDemo || !!relay || nGot > 0;
     var an = {}; ents.forEach(function (e) { an[e.analysis || "?"] = (an[e.analysis || "?"] || 0) + 1; });
     var html = '<div class="odex-ph"><div><div class="n">' + ents.length + " public report" + (ents.length === 1 ? "" : "s") + '</div><div class="i">' +
         wlxPhysical(ents) + " physical sample(s) · " + Object.keys(an).map(function (a) { return wlxEsc(a) + " " + an[a]; }).join(" · ") + "</div></div>" +
       '<div class="odex-kpis"><span><b>' + ents.filter(function (e) { return e.kind === "sample"; }).length + "</b> samples</span><span><b>" +
         ents.filter(function (e) { return e.kind === "batch"; }).length + "</b> batches</span><span><b>" + ents.filter(function (e) { return e.gold; }).length + "</b> gold standard</span></div></div>" +
       '<div class="odex-note">Reports are ' + wlxEsc(WL_PUBLIC_LICENSE) + " — the attribution is kept on the layer; non-commercial use only.</div>";
-    if (b) html += '<div class="odex-note">Read by the local bridge at <code>' + wlxEsc(b.url) + "</code> — no API key needed. Each report is 15–30 MB; the bridge reads only its last few MB and caches the results, so a first import takes a few seconds per report.</div>";
+    if (b) html += '<div class="odex-note">Read by the local bridge at <code>' + wlxEsc(b.url) + "</code> — no API key needed. Each report is 15–30 MB; the bridge reads only its last few MB, live on every import (nothing is kept), so expect a few seconds per report.</div>";
     else if (canDemo) html += '<div class="odex-note warn">🧪 Demo: the synthetic reports are embedded in this report.</div>';
-    else html += '<div class="odex-err"><b>Reports can’t be read from this page directly</b><div>Wilderlab’s report store doesn’t allow other pages to read it. Either start the bridge (no key needed):</div>' +
-      '<div class="odex-cmd"><code>python3 wilder_client.py serve</code><button type="button" data-copy="python3 wilder_client.py serve">Copy</button></div>' +
-      '<div class="h">…or open each report below, click the CSV button above its <i>Taxon Results</i> table (saves <code>&lt;number&gt;_taxon_results.csv</code>) or save the page (.html), and drop the files on this window.</div></div>';
+    else if (relay) html += '<div class="odex-note">Read live through the Wilderlab relay at <code>' + wlxEsc(relay) + "</code> — no bridge or key needed, and nothing is stored: each report’s last few MB are read in your browser on every import (a few seconds per report).</div>" +
+      '<div class="wlp-drop" id="wlp-drop">Have the reports saved already? Drop the .html or <code>&lt;number&gt;_taxon_results.csv</code> files here, or <label>choose files<input type="file" id="wlp-files" multiple accept=".html,.htm,.csv,.tsv,.txt" hidden></label> — they’re used instead of the relay.' +
+      (nGot ? '<span class="cnt">' + nGot + " of " + ents.length + " from files</span>" : "") + "</div>" +
+      ((WLX.pub.dropMsg || []).length ? '<div class="wlp-dropmsg">' + WLX.pub.dropMsg.map(wlxEsc).join("<br>") + "</div>" : "");
+    else html += '<div class="wlp-drop" id="wlp-drop"><b>Add the reports here</b> — Wilderlab’s report store doesn’t let web pages read it, so fetch each one yourself:' +
+      '<ol><li>Click <b>report ↗</b> next to each sample below.</li>' +
+      '<li>In the report, click <b>CSV</b> above the <i>Taxon Results</i> table (small; saves <code>&lt;number&gt;_taxon_results.csv</code>) — or save the whole page (.html, 15–50 MB; also keeps date, environment and volume).</li>' +
+      '<li>Drop the files anywhere on this window, or <label>choose files<input type="file" id="wlp-files" multiple accept=".html,.htm,.csv,.tsv,.txt" hidden></label>.</li></ol>' +
+      '<span class="cnt">' + nGot + " of " + ents.length + " received</span></div>" +
+      ((WLX.pub.dropMsg || []).length ? '<div class="wlp-dropmsg">' + WLX.pub.dropMsg.map(wlxEsc).join("<br>") + "</div>" : "") +
+      '<div class="odex-note">For one-click import: set a <a href="#" data-act="relayhelp">Wilderlab relay</a>, or on your own computer start <code>python3 wilder_client.py serve</code> (no key needed).</div>';
     html += '<div class="wlp-prev"><div class="odex-h4">Selected reports</div><div class="odex-slist" id="wlp-plist">' + ents.map(function (e) {
         var loaded = wlxPubLoaded(e);
         return '<div class="odex-srow wlp-row"><span></span><span class="sn">' + (e.kind === "batch" ? "Batch " : "Sample ") + wlxEsc(e.id) + "</span>" +
           '<span class="sd">' + wlxEsc(e.analysis || "–") + "</span>" + '<span class="ss" title="' + wlxEsc(e.reference) + '">' + wlxEsc(e.reference || (e.lat.toFixed(4) + ", " + e.lon.toFixed(4))) + "</span>" +
-          '<span class="sa">' + (loaded ? '<span class="odex-tag in">in report</span>' : "") + '<a class="odex-tag" href="' + wlxEsc(((WLX.pub.cat || {}).reportBase || WL_PUBLIC_BASE) + e.report + ".html") + '" target="_blank" rel="noopener">report ↗</a></span></div>'; }).join("") + "</div>" +
+          '<span class="sa">' + (loaded ? '<span class="odex-tag in">in report</span>' : "") + (files && got[e.report] ? '<span class="odex-tag ok" title="' + wlxEsc(got[e.report].name) + '">✓ received</span>' : "") + '<a class="odex-tag" href="' + wlxEsc(((WLX.pub.cat || {}).reportBase || WL_PUBLIC_BASE) + e.report + ".html") + '" target="_blank" rel="noopener">report ↗</a></span></div>'; }).join("") + "</div>" +
       '<div class="wlx-opts"><label class="odex-hp">Project in this report <input type="text" id="wlx-proj" value="' + wlxEsc(WLX.project) + '" spellcheck="false"></label>' +
         (b ? '<label class="odex-opt"><input type="checkbox" id="wlp-quick"' + (WLX.pub.quick ? " checked" : "") + "> quick: taxon tables only (skips date, environment and volume; reads about a third as much)</label>" : "") +
         (c.mode === "bridge" && !c.demo && c.info && c.info.store !== false ?
@@ -22320,10 +22344,14 @@
           '<label class="odex-opt"><input type="checkbox" id="wlx-manifest"' + (WLX.manifest ? " checked" : "") + "> and add rows to <code>report_manifest.xlsx</code></label>" : "") + "</div></div>";
     body.innerHTML = html;
     odexWireCopy(body);
+    var rh = body.querySelector('[data-act="relayhelp"]'); if (rh) rh.addEventListener("click", function (ev) { ev.preventDefault(); wlxShowConnHelp(); });
+    var fin = document.getElementById("wlp-files");
+    if (fin) fin.addEventListener("change", function () { if (fin.files && fin.files.length) wlxPubCollect(fin.files); });
     var foot = wlxFoot('<button type="button" class="odex-btn" data-act="back">‹ Public samples</button><span class="odex-sum"><span><b>' + wlxPhysical(ents) + "</b> samples</span>" +
       (WLX.project ? "<span>→ project <b>" + wlxEsc(WLX.project) + "</b></span>" : '<span class="odex-warn">name the project</span>') + "</span>" +
-      (can ? "" : '<button type="button" class="odex-btn" data-act="retryconn">↻ Look for the bridge again</button>') +
-      '<button type="button" class="odex-btn pri" data-act="import" data-can="' + (can ? 1 : 0) + '"' + (can && WLX.project ? "" : " disabled") + ">Import " + ents.length + " report" + (ents.length === 1 ? "" : "s") + " ›</button>");
+      (b || canDemo ? "" : '<button type="button" class="odex-btn" data-act="retryconn">↻ Look for the bridge again</button>') +
+      '<button type="button" class="odex-btn pri" data-act="import" data-can="' + (can ? 1 : 0) + '"' + (can && WLX.project ? "" : " disabled") + ">Import " +
+        (files && !relay ? nGot + (nGot < ents.length ? " of " + ents.length : "") : ents.length) + " report" + ((files && !relay && nGot < ents.length ? ents.length : files && !relay ? nGot : ents.length) === 1 ? "" : "s") + " ›</button>");
     foot.querySelector('[data-act="back"]').addEventListener("click", function () { WLX.view = "jobs"; wlxRender(); });
     foot.querySelector('[data-act="import"]').addEventListener("click", wlxStartPublicImport);
     var rc = foot.querySelector('[data-act="retryconn"]');
@@ -22348,6 +22376,38 @@
         } catch (e) { console.error(e); wlxFail(e); }
       }, 30);
     };
+    if (!b && wlxPubFilesMode()) {
+      var got = WLX.pub.got, rs = {}, relay = wlxRelay() && WLX.relayOk !== false ? wlxRelay() : "";
+      var have = ents.filter(function (e) { return got[e.report] || relay; }), viaRelay = have.filter(function (e) { return !got[e.report]; });
+      J.via = viaRelay.length ? (viaRelay.length === have.length ? "relay" : "relay+files") : "files";
+      J.name = have.length + " public report" + (have.length === 1 ? "" : "s");
+      wlxStep("lookup", { label: "Find the reports", state: "done", detail: have.length + " of " + ents.length +
+        (viaRelay.length ? " · " + viaRelay.length + " via the relay" : "") + (have.length - viaRelay.length ? " · " + (have.length - viaRelay.length) + " from files" : "") });
+      have.forEach(function (e) {
+        var g = got[e.report];
+        if (g) { rs[e.report] = g.report; wlxStep("pub_" + e.report, { label: "Report · " + e.kind + " " + e.id, state: "done", detail: g.name + " · " + (((g.report.taxa || {}).rows) || []).length + " taxa" }); }
+        else wlxStep("pub_" + e.report, { label: "Report · " + e.kind + " " + e.id });
+      });
+      var q = viaRelay.slice(), failed = null;
+      var worker = function () {
+        if (failed || J.state !== "running" || !q.length) return Promise.resolve();
+        var e = q.shift();
+        wlxStep("pub_" + e.report, { state: "running", detail: "reading through the relay…" });
+        return wlxRelayRead(relay, e.report, function (n, tot) {
+          wlxStep("pub_" + e.report, { detail: "read " + (n / 1e6).toFixed(1) + " MB" + (tot ? " of " + (tot / 1e6).toFixed(0) + " MB" : "") }); wlxPaintImport();
+        }, function () { return J.state !== "running"; }).then(function (r) {
+          rs[e.report] = r;
+          wlxStep("pub_" + e.report, { state: "done", detail: "relay · " + (((r.taxa || {}).rows) || []).length + " taxa · " + ((r.info || {})["Collected on"] || "?") + " · read " + (r.bytesRead / 1e6).toFixed(1) + " MB" });
+        }, function (err) { failed = err; wlxStep("pub_" + e.report, { state: "error", detail: String(err && err.message || err) }); }).then(worker);
+      };
+      Promise.all([worker(), worker(), worker()]).then(function () {
+        if (J.state !== "running") return;
+        if (failed) { wlxFail(odexErr("couldn’t read a report through the relay (" + (failed.message || failed) + ") — check the relay URL, or drop the report files instead", failed.status || 0)); return; }
+        have.forEach(function (e) { delete got[e.report]; }); WLX.pub.dropMsg = [];
+        finish(wlxPublicPayload(have, rs, J.project));
+      });
+      return;
+    }
     if (!b) {
       var d = wlxDemoData(), reports = {};
       wlxStep("lookup", { label: "Find the samples in the public catalog", state: "done", detail: ents.length + " report(s)" });
@@ -22395,18 +22455,96 @@
     return cat.samples.filter(function (e) { return e.id === id; })[0] || null;
   }
   function wlxDropKey(name) { return "file:" + odexHash(String(name)) + odexHash(String(name).split("").reverse().join("")); }
+  // public reports dropped / chosen while a public selection is previewed without a bridge
+  WLX.pub.got = {};        // report key -> { report, name }
+  // Wilderlab relay (deploy/wilder-relay: a stateless Cloudflare Worker that passes report reads
+  // through with CORS). The page reads each report's tail in ranged chunks and parses it here —
+  // like the bridge, but in the browser; nothing is cached or stored.
+  function wlxRelay() {
+    if (WLX.relayOff) return "";
+    var u = ""; try { u = localStorage.getItem("mbon.wilder.relay") || ""; } catch (e) { /* ignore */ }
+    return String(u || (window.mbonData || {}).wilderRelay || "").replace(/\/+$/, "");
+  }
+  function wlxRelayCheck() {
+    var u = wlxRelay(); WLX.relayOk = null;
+    if (!u) return Promise.resolve(null);
+    return odexJSON(u + "/health", {}, 6000).then(function (h) { WLX.relayOk = !!(h && h.service === "wilder-relay"); return WLX.relayOk; },
+      function () { WLX.relayOk = false; return false; });
+  }
+  function wlxRelayRead(base, key, onProg, cancelled) {
+    var url = base + "/reports/" + key + ".html", CHUNK = 3 << 20, dec = new TextDecoder("utf-8");
+    var get = function (hdr, method) {
+      return fetch(url, { method: method || "GET", headers: hdr || {}, cache: "no-store" }).then(function (r) {
+        if (!r.ok) throw odexErr("HTTP " + r.status + " for report " + key, r.status);
+        return r;
+      }, function () { throw odexErr("cannot reach the relay at " + base, 0); });
+    };
+    return get({}, "HEAD").then(function (h) {
+      var size = +(h.headers.get("content-length") || 0), buf = new Uint8Array(0), end = size;
+      var step = function () {
+        if (cancelled && cancelled()) throw odexErr("cancelled", 0);
+        var start = size ? Math.max(0, end - CHUNK) : 0;
+        return get(size ? { Range: "bytes=" + start + "-" + (end - 1) } : {}).then(function (r) {
+          var ranged = r.status === 206;
+          return r.arrayBuffer().then(function (ab) {
+            var part = new Uint8Array(ab);
+            if (!ranged) { buf = part; end = 0; }
+            else { var nb = new Uint8Array(part.length + buf.length); nb.set(part, 0); nb.set(buf, part.length); buf = nb; end = start; }
+            if (onProg) onProg(buf.length, size || null);
+            var rep = wlxParsePublicReport(dec.decode(buf));
+            if ((rep.taxa && rep.info && Object.keys(rep.info).length) || end <= 0 || !size) {
+              if (!rep.taxa) throw odexErr("report " + key + ": no Taxon Results table found", 502);
+              rep.key = key; rep.url = WL_PUBLIC_BASE + key + ".html"; rep.bytesRead = buf.length;
+              return rep;
+            }
+            return step();
+          });
+        });
+      };
+      return step();
+    });
+  }
+  function wlxPubFilesMode() {
+    var c = WLX.conn || {}, d = c.mode === "demo" ? wlxDemoData() : null;
+    return !wlxPubBridge() && !(d && d.publicReports);
+  }
+  function wlxPubCollect(files) {
+    var ents = (WLX.prev && WLX.prev.entries) || [], msgs = [];
+    return Array.prototype.slice.call(files).reduce(function (ch, f) {
+      return ch.then(function () {
+        if (!/\.(html?|csv|tsv|txt)$/i.test(f.name)) { msgs.push(f.name + ": expected a report (.html) or its taxon CSV"); return; }
+        return readFile(f).then(function (parsed) {
+          var kind = parsed.isHtml ? "html" : "csv";
+          if (kind === "csv" && !/^\ufeff?"?Scientific name"?\s*[,\t]/i.test(String(parsed.text || "").slice(0, 300))) { msgs.push(f.name + ": not a Wilderlab Taxon Results CSV"); return; }
+          var r = wlxPubParseDrop(parsed, kind);
+          if (r.err) { msgs.push(r.err); return; }
+          var e = ents.filter(function (x) { return x.report === r.entry.report; })[0] ||
+                  ents.filter(function (x) { return x.id === r.entry.id && x.kind === r.entry.kind; })[0] ||
+                  ents.filter(function (x) { return x.id === r.entry.id; })[0];
+          if (!e) { msgs.push(f.name + ": " + r.entry.kind + " " + r.entry.id + " isn’t in this selection"); return; }
+          WLX.pub.got[e.report] = { report: r.report, name: f.name };
+        }, function (err) { msgs.push(f.name + ": " + (err && err.message || err)); });
+      });
+    }, Promise.resolve()).then(function () { WLX.pub.dropMsg = msgs; if (WLX.open && WLX.view === "preview") wlxRender(); });
+  }
   function wlxIngestPublicDrop(parsed, kind) {
+    var r = wlxPubParseDrop(parsed, kind);
+    if (r.err) return { ok: false, msg: r.err };
+    WLXP.reports.push(r);
+    return wlxIngestPublicDropped();
+  }
+  function wlxPubParseDrop(parsed, kind) {
     var name = parsed.file ? parsed.file.name : "file", rep, e;
     if (kind === "html") {
       rep = wlxParsePublicReport(parsed.text);
-      if (!rep.taxa) return { ok: false, msg: name + ": a Wilderlab report, but its Taxon Results table wasn’t found (save the complete page, not just the visible text)." };
+      if (!rep.taxa) return { err: name + ": a Wilderlab report, but its Taxon Results table wasn’t found (save the complete page, not just the visible text)." };
       var id = rep.kind === "batch" ? (rep.info["Job number"] || "") : (rep.info["Sample number"] || "");
       e = wlxPubCatalogLookup(id) || { kind: rep.kind || "sample", id: id || name, analysis: "", reps: (rep.taxa.samples || []).length || 1, reference: rep.info.Reference || "", gold: false, lat: null, lon: null };
       var m = /([0-9a-f]{16})\.html?$/i.exec(name);
       e = Object.assign({}, e, { report: e.report || (m ? m[1] : wlxDropKey(name)) });
       rep.url = m ? WL_PUBLIC_BASE + m[1] + ".html" : name;
     } else {
-      var rows = mbonParseDelimited(parsed.text); if (!rows.length) return { ok: false, msg: name + ": empty" };
+      var rows = mbonParseDelimited(parsed.text); if (!rows.length) return { err: name + ": empty" };
       var h = rows[0].map(function (x) { return String(x).replace(/^﻿/, "").trim(); }), low = h.map(function (x) { return x.toLowerCase(); });
       var mm = /^([A-Za-z]*\d+)_taxon_results/i.exec(name), sid = mm ? mm[1] : "";
       var cols = h.slice(4).map(function (x) { return x.toLowerCase() === "sequence count" ? "" : x; });
@@ -22419,7 +22557,9 @@
         taxa: { samples: cols, rows: trows }, url: name };
       if (rep.kind === "batch") rep.info = { "Job number": "", "Co-ordinates": rep.info["Co-ordinates"] };
     }
-    WLXP.reports.push({ entry: e, report: rep, name: name });
+    return { entry: e, report: rep, name: name };
+  }
+  function wlxIngestPublicDropped() {
     // one layer per dropped file (the usual "Import this dataset?" confirmation follows)
     var ents = WLXP.reports.map(function (x) { return x.entry; }), reps = {};
     WLXP.reports.forEach(function (x) { reps[x.entry.report] = x.report; });

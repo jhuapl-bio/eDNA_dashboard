@@ -89,8 +89,49 @@ layers as API jobs. Public layers are labelled with their licence and report lin
    (15–45 MB: embedded libraries and species photos). The local bridge / CLI reads
    them instead — **no API key or token needed for public data** — using HTTP Range
    requests from the end of the file until the taxon table and sample information are
-   in hand (typically 6–15 MB per report), and caches the parsed result (a few kB) in
-   `data/wilder_cache/public/`. Or download them yourself and drop them on the report.
+   in hand (typically 6–15 MB per report). Reports are read **live on every import —
+   nothing is cached or stored** (only a project you explicitly save, with *also save to
+   data/projects* or `public pull`, is written). Or download them yourself and drop them
+   on the report.
+
+**On the website (GitHub Pages) — the Wilderlab relay.** GitHub Pages only serves files, so
+the live part runs as a tiny **Cloudflare Worker** (`deploy/wilder-relay/worker.js`). It relays
+`GET`/`HEAD` (with `Range`) for `/reports/<16 hex>.html` and nothing else. It adds CORS
+headers for the sites listed in `ALLOWED_ORIGINS` and marks every response `no-store`; it
+keeps no cache, storage or logs. The page reads each selected report's last few MB through
+it and parses them **in the visitor's browser**, the same way the bridge does. Imports stay
+in that page's memory until it's reloaded. Nothing Wilderlab-derived is stored by the
+build, the site or the relay. The only committed file is the catalog
+(`data/wilder_public_catalog.json`: ids, locations, report links — no results), which
+draws the map.
+
+Set it up once (free Cloudflare account):
+
+```bash
+cd deploy/wilder-relay
+npx wrangler login
+npx wrangler deploy          # prints https://wilder-relay.<you>.workers.dev
+```
+
+Then in GitHub: *Settings → Secrets and variables → Actions → Variables* →
+`WILDER_RELAY_URL = https://wilder-relay.<you>.workers.dev`, and re-run the Pages workflow.
+The build passes it to `build_mbon_html.py --wilder-relay` (or env `WILDER_RELAY_URL`). Any
+report can also be pointed at a relay from *Connection settings → Relay URL*. Allowed sites
+are in `wrangler.toml` (`https://jhuapl-bio.github.io` and `localhost:8000` by default). The
+Cloudflare dashboard (*Workers → Create → paste worker.js*, add the `ALLOWED_ORIGINS`
+variable) works too. Check it with `curl https://wilder-relay.<you>.workers.dev/health`.
+
+In the dialog the chip reads *Public samples via relay*, and *Preview & import* reads the
+selection through it in one click.
+
+**Without a relay or bridge — drag and drop.** The preview shows each report's *report ↗*
+link and a drop zone: open the report, click **CSV** above its *Taxon Results* table
+(`<number>_taxon_results.csv`) or save the whole page (.html), and drop the files on the
+dialog or use *choose files*. Each is matched to its selected sample (✓ received). One
+layer is built, with coordinates from the catalog. Dropped files can also stand in for
+some reports when a relay is set (they're used instead of reading those reports). Files
+dropped outside the dialog import one layer per file. Your own jobs (*🔑 My jobs*) still
+need the local bridge (or `bash api/run.sh`): those results are private.
 
 **In the report:** *🧬 Import from Wilderlab* → *🌏 Public samples (Explore)*
 (`report.html#wilder=public` opens it there). The map shows every public sample
@@ -131,7 +172,7 @@ depth*, and `wilderlab_report_url` / `wilderlab_batch` / `wilderlab_job_number` 
 
 Please keep to the licence: attribute Wilderlab (the layers and FAIRe project sheet
 carry it), non-commercial use, and don't bulk-mirror the report store — import what
-you need; the cache avoids re-reading reports.
+you need. Reports are read live and not kept, so re-importing reads them again.
 
 ## Keys and the local bridge
 
@@ -314,7 +355,7 @@ Already have a FAIRe sheet for these samples (e.g. `MBON_Data-PTedit.xlsx`)? Use
 | `DELETE /api/wilderlab/imports/<id>` | cancel |
 | `GET /api/wilderlab/public/catalog` | public sample catalog (compact rows) — **no token** |
 | `GET /api/wilderlab/public/search?near=lat,lon&km=&bbox=&q=&analysis=&limit=` | catalog search — no token |
-| `GET /api/wilderlab/public/reports/<id or key>` | one parsed public report (cached) — no token |
+| `GET /api/wilderlab/public/reports/<id or key>` | one parsed public report (read live, not stored) — no token |
 | `POST /api/wilderlab/imports` with `{public:[ids or keys], project?}` | public import (same result shape, `public: true`) — no token unless `save` |
 
 Send the token as `X-Bridge-Token`. (`/api/wilder/*` on `api/run.sh` is the existing

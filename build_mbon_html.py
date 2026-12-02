@@ -3723,12 +3723,16 @@ def _attach_wilder_demo(payload):
 
 
 WILDER_PUBLIC_CATALOG = ec.DATA_DIR / 'wilder_public_catalog.json'   # set in main(); None = don't embed
+WILDER_RELAY = None     # URL of a deploy/wilder-relay Worker the page reads public reports through; set in main()
 
 
 def _attach_wilder_public(payload):
     """payload['wilderPublicCatalog'] = the Wilderlab Explore public sample catalog
     (data/wilder_public_catalog.json, written by `wilder_client.py public catalog
     --import`), so the report's Wilderlab dialog can browse public samples on a map."""
+    if WILDER_RELAY:
+        payload = dict(payload, wilderRelay=WILDER_RELAY)
+        log.info("Wilderlab relay: %s", WILDER_RELAY)
     if not WILDER_PUBLIC_CATALOG or 'wilderPublicCatalog' in payload:
         return payload
     path = Path(WILDER_PUBLIC_CATALOG)
@@ -4160,6 +4164,9 @@ def build_parser():
                         "when it exists)")
     p.add_argument('--no-wilder-public-catalog', action='store_true',
                    help="don't embed the Wilderlab public catalog")
+    p.add_argument('--wilder-relay', default=os.getenv('WILDER_RELAY_URL') or None, metavar='URL',
+                   help="Wilderlab relay (deploy/wilder-relay Cloudflare Worker) the page reads public reports "
+                        "through, live and without storing them (default env WILDER_RELAY_URL)")
     p.add_argument('--wilder-demo', action='store_true',
                    help="embed the synthetic Wilderlab account so the report's Wilderlab dialog works "
                         "without a bridge (demo reports only)")
@@ -4202,7 +4209,7 @@ def _resolve_projects_root(path, given):
 def main(argv=None):
     global DATA_DIR, DATA_PROJECTS, MANIFEST, MANIFEST_EXCLUSIVE, ONLY_PROJECTS, ONLY_RUNS
     global SKIP_MANIFEST_RUNS, SKIP_FOLDERS, SKIP_WILDER02_ONLY
-    global STATION_METADATA_FILE, STATION_METADATA_GLOBS, ICONS_DIR, ODE_CATALOG, ODE_PERSIST, FULL_ROWS, WILDER_DEMO, WILDER_PUBLIC_CATALOG
+    global STATION_METADATA_FILE, STATION_METADATA_GLOBS, ICONS_DIR, ODE_CATALOG, ODE_PERSIST, FULL_ROWS, WILDER_DEMO, WILDER_PUBLIC_CATALOG, WILDER_RELAY
     args = build_parser().parse_args(argv)
     ec.setup_logging("build_mbon_html", args.log_level, args.log_file, args.quiet)
     ec.load_dotenv_if_present()
@@ -4248,6 +4255,9 @@ def main(argv=None):
         WILDER_PUBLIC_CATALOG = (None if args.no_wilder_public_catalog else
                                  ec.resolve_path(args.wilder_public_catalog) if args.wilder_public_catalog
                                  else ec.DATA_DIR / 'wilder_public_catalog.json')
+        WILDER_RELAY = (str(args.wilder_relay).strip().rstrip('/') or None) if getattr(args, 'wilder_relay', None) else None
+        if WILDER_RELAY and not WILDER_RELAY.startswith('https://') and '127.0.0.1' not in WILDER_RELAY and 'localhost' not in WILDER_RELAY:
+            raise SystemExit(f"--wilder-relay must be an https:// URL (got {WILDER_RELAY})")
         FULL_ROWS = bool(args.full_rows)
         ODE_CATALOG = (None if args.no_ode_catalog else
                        ec.resolve_path(args.ode_catalog) if args.ode_catalog else ec.DATA_DIR / 'ode_catalog.json')
