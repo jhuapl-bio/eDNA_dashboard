@@ -784,6 +784,133 @@
         .fc-tip { position:fixed; z-index:4000; pointer-events:none; background:#1b2733; color:#f3f6f9; font-size:.72rem; line-height:1.45;
             padding:.4rem .55rem; border-radius:7px; max-width:320px; opacity:0; transition:opacity .08s; box-shadow:0 4px 14px rgba(0,0,0,.2); }
         .fc-tip .fc-muted { color:#b8c4cf; }
+        /* mbon-fileprep-v1: Import check dialog */
+        .fp-bg, .fp-rules-bg { position: fixed; inset: 0; z-index: 99970; background: rgba(15,30,45,.42); display: flex; align-items: center; justify-content: center; padding: 2vh 1.2vw; font-size: 13.5px; color: #1b2733; }
+        .fp-rules-bg { z-index: 99975; background: rgba(15,30,45,.3); }
+        .fp-dlg { background: #fff; border-radius: 14px; box-shadow: 0 24px 70px rgba(10,30,50,.35); width: min(1480px, 98vw); height: min(940px, 96vh); display: flex; flex-direction: column; overflow: hidden; }
+        .fp-head { display: flex; align-items: flex-start; gap: .6rem; padding: .8rem 1rem .6rem; border-bottom: 1px solid #e6ebf0; }
+        .fp-head h3 { margin: 0; font-size: 1.05rem; font-weight: 700; color: #04527d; }
+        .fp-sub { font-size: .78rem; color: #56707f; margin-top: .1rem; max-width: 760px; line-height: 1.4; }
+        .fp-sp { flex: 1; }
+        .fp-x { border: 0; background: none; font-size: 1.4rem; line-height: 1; color: #8a96a3; cursor: pointer; padding: 0 .2rem; }
+        .fp-x:hover { color: #b42318; }
+        .fp-btn { font: inherit; font-size: .8rem; border: 1px solid #cfd8de; background: #fff; color: #23404f; border-radius: 7px; padding: .32rem .7rem; cursor: pointer; white-space: nowrap; }
+        .fp-btn:hover { border-color: #04527d; background: #f2f8fc; }
+        .fp-btn.pri { background: #04527d; border-color: #04527d; color: #fff; font-weight: 600; }
+        .fp-btn.pri:hover { background: #063f60; }
+        .fp-btn.pri:disabled { background: #9fb4c1; border-color: #9fb4c1; cursor: not-allowed; }
+        .fp-btn.sm { font-size: .74rem; padding: .18rem .5rem; }
+        .fp-lnk { font: inherit; font-size: inherit; border: 0; background: none; color: #04527d; text-decoration: underline; cursor: pointer; padding: 0; }
+        .fp-lnk.danger { color: #b42318; }
+        .fp-dim { color: #8a96a3; }
+        .fp-in { font: inherit; font-size: .8rem; border: 1px solid #cfd8de; border-radius: 6px; padding: .22rem .4rem; background: #fff; color: #1b2733; max-width: 100%; }
+        .fp-in.sm { font-size: .74rem; padding: .12rem .3rem; }
+        .fp-in:focus { outline: 2px solid #9cc0d8; border-color: #7aaaca; }
+        .fp-chk { display: inline-flex; align-items: center; gap: .25rem; font-size: .74rem; color: #56707f; }
+        .fp-main { flex: 1; display: grid; grid-template-columns: 250px minmax(0, 1fr); min-height: 0; }
+        .fp-files { border-right: 1px solid #e6ebf0; overflow: auto; padding: .4rem; background: #f8fafb; display: flex; flex-direction: column; gap: .2rem; }
+        .fp-file { display: flex; align-items: center; gap: .45rem; width: 100%; text-align: left; font: inherit; border: 1px solid transparent; background: none; border-radius: 8px; padding: .4rem .45rem; cursor: pointer; color: #1b2733; }
+        .fp-file:hover { background: #eef4f8; }
+        .fp-file.on { background: #fff; border-color: #c6dcec; box-shadow: 0 1px 3px rgba(0,0,0,.06); }
+        .fp-file.skipped { opacity: .55; }
+        .fp-fi { font-size: 1rem; flex: none; }
+        .fp-fn { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+        .fp-fn b { font-size: .78rem; font-weight: 650; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .fp-fn small { font-size: .68rem; color: #56707f; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .fp-st { flex: none; font-size: .68rem; font-weight: 700; border-radius: 999px; padding: .05rem .42rem; }
+        .fp-st.ok { background: #e8f6ee; color: #146c43; } .fp-st.warn { background: #fff4e0; color: #8a5a00; } .fp-st.err { background: #fdecea; color: #b42318; } .fp-st.skip { background: #eef1f4; color: #56707f; }
+        .fp-addmore { margin-top: .3rem; font-size: .74rem; color: #04527d; cursor: pointer; text-align: center; border: 1.5px dashed #c6d3dd; border-radius: 8px; padding: .35rem; }
+        .fp-addmore:hover { border-color: #04527d; background: #fff; }
+        .fp-pane { overflow: auto; padding: .7rem 1rem 1rem; display: flex; flex-direction: column; gap: .55rem; min-width: 0; }
+        .fp-top { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; }
+        .fp-title { flex: 1 1 320px; min-width: 0; display: flex; flex-direction: column; }
+        .fp-title b { font-size: .95rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .fp-title span { font-size: .74rem; color: #56707f; }
+        .fp-kind { display: inline-flex; align-items: center; gap: .4rem; font-size: .78rem; font-weight: 600; color: #23404f; }
+        .fp-kind select { min-width: 290px; }
+        .fp-why { font-size: .76rem; color: #37474f; line-height: 1.45; background: #f6f9fb; border-radius: 8px; padding: .35rem .6rem; }
+        .fp-chg { color: #8a5a00; }
+        .fp-cols2 { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: .8rem; align-items: start; }
+        .fp-cols2.one { grid-template-columns: minmax(0, 1fr); }
+        .fp-cols2 h4 { margin: 0 0 .35rem; font-size: .78rem; text-transform: uppercase; letter-spacing: .04em; color: #56707f; }
+        .fp-cols2 h4 .fp-dim { text-transform: none; letter-spacing: 0; font-weight: 400; }
+        .fp-iss { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .25rem; max-height: 300px; overflow: auto; }
+        .fp-iss li { display: flex; align-items: flex-start; gap: .45rem; font-size: .78rem; line-height: 1.4; padding: .32rem .5rem; border-radius: 7px; background: #f6f8fa; }
+        .fp-iss li.error { background: #fdecea; } .fp-iss li.warn { background: #fff6e5; } .fp-iss li.ok { background: #eef8f2; }
+        .fp-iss code, .fp-rt code, .fp-why code { font-size: .74rem; background: rgba(255,255,255,.75); border-radius: 4px; padding: 0 .25rem; }
+        .fp-ic { flex: none; width: 1.1rem; text-align: center; }
+        .fp-it { flex: 1; min-width: 0; }
+        .fp-fix { flex: none; font: inherit; font-size: .72rem; font-weight: 600; border: 1px solid #04527d; background: #04527d; color: #fff; border-radius: 6px; padding: .12rem .5rem; cursor: pointer; white-space: nowrap; }
+        .fp-fix:hover { background: #063f60; }
+        .fp-fix.ghost { background: #fff; color: #04527d; }
+        .fp-rt { width: 100%; border-collapse: collapse; font-size: .76rem; }
+        .fp-rt th { text-align: left; font-weight: 600; color: #37474f; padding: .18rem .4rem .18rem 0; white-space: nowrap; width: 1%; }
+        .fp-rt td { padding: .14rem .3rem; vertical-align: middle; }
+        .fp-rt select { width: 100%; max-width: 260px; }
+        .fp-req { color: #b42318; font-style: normal; }
+        .fp-miss { color: #b42318; font-weight: 600; } .fp-ok { color: #146c43; } .fp-ren { color: #1d5fae; }
+        .fp-rem { display: flex; align-items: center; gap: .25rem; font-size: .68rem; color: #56707f; margin-top: .1rem; }
+        .fp-gbar { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .7rem; font-size: .76rem; }
+        .fp-f { display: inline-flex; align-items: center; gap: .3rem; color: #37474f; }
+        .fp-tabs { display: inline-flex; flex-wrap: wrap; gap: .2rem; }
+        .fp-tabs button { font: inherit; font-size: .72rem; border: 1px solid #d5dee5; background: #fff; border-radius: 6px; padding: .1rem .45rem; cursor: pointer; color: #37474f; }
+        .fp-tabs button.on { background: #04527d; color: #fff; border-color: #04527d; }
+        .fp-tabs small { opacity: .7; }
+        .fp-dl { display: inline-flex; gap: .25rem; align-items: center; }
+        .fp-fr { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; padding: .35rem .5rem; background: #f6f9fb; border-radius: 8px; font-size: .74rem; }
+        .fp-gwrap { overflow: auto; border: 1px solid #e3e8ed; border-radius: 9px; min-height: 160px; max-height: 52vh; }
+        .fp-grid { border-collapse: separate; border-spacing: 0; font-size: .74rem; }
+        .fp-grid td, .fp-grid th { border-right: 1px solid #f0f3f5; border-bottom: 1px solid #eef1f4; padding: .2rem .4rem; white-space: nowrap; max-width: 220px; overflow: hidden; text-overflow: ellipsis; }
+        .fp-grid td { cursor: cell; color: #23323d; }
+        .fp-grid td:hover { background: #f2f8fc; }
+        .fp-grid td.ed { background: #fff6de; box-shadow: inset 2px 0 0 #eda100; }
+        .fp-grid td.dropped, .fp-grid th.dropped { opacity: .35; text-decoration: line-through; }
+        .fp-grid tr.skip td, .fp-grid tr.com td { color: #a3adb7; background: #fafbfc; font-style: italic; cursor: default; }
+        .fp-grid thead th { position: sticky; top: 0; z-index: 2; background: #eef5fb; border-bottom: 2px solid #9cc0d8; vertical-align: top; min-width: 110px; }
+        .fp-grid th.fp-rn { position: sticky; left: 0; z-index: 1; background: #f8fafb; min-width: 0; width: 1%; text-align: right; padding: 0; }
+        .fp-grid thead th.fp-rn { z-index: 3; background: #dcebf6; font-weight: 700; color: #04527d; padding: .2rem .45rem; }
+        .fp-rn button { font: inherit; font-size: .68rem; color: #8a96a3; border: 0; background: none; cursor: pointer; padding: .2rem .45rem; width: 100%; text-align: right; }
+        .fp-rn button:hover { color: #04527d; background: #e3eef7; text-decoration: underline; }
+        .fp-hl { display: flex; align-items: center; gap: .2rem; }
+        .fp-cl { font-size: .6rem; color: #8a96a3; font-weight: 600; }
+        .fp-hn { font: inherit; font-weight: 650; font-size: .74rem; border: 1px solid transparent; border-radius: 4px; background: transparent; padding: .05rem .2rem; min-width: 70px; width: 100%; color: #04314d; }
+        .fp-hn:hover, .fp-hn:focus { border-color: #9cc0d8; background: #fff; outline: none; }
+        .fp-hc.spell .fp-hn { text-decoration: underline wavy #d9622b; }
+        .fp-hc.renamed .fp-hn { color: #1d5fae; }
+        .fp-hx { border: 0; background: none; color: #8a96a3; cursor: pointer; font-size: .72rem; padding: 0 .15rem; flex: none; }
+        .fp-hx:hover { color: #b42318; }
+        .fp-bdg { display: inline-block; margin-top: .15rem; font: inherit; font-size: .64rem; font-weight: 600; border-radius: 5px; padding: 0 .3rem; border: 0; white-space: nowrap; }
+        .fp-bdg.role { background: #e6f0fc; color: #1d5fae; } .fp-bdg.ok { background: #e8f6ee; color: #146c43; } .fp-bdg.off { background: #eef1f4; color: #56707f; }
+        .fp-bdg.spell { background: #fde6dc; color: #a2401a; cursor: pointer; } .fp-bdg.spell:hover { background: #fbd3c2; }
+        .fp-cin { font: inherit; border: 0; outline: 2px solid #04527d; padding: .1rem .2rem; width: 100%; min-width: 90px; }
+        .fp-gfoot { font-size: .72rem; color: #56707f; }
+        .fp-k2 { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: .8rem; align-items: start; }
+        .fp-kt { width: 100%; border-collapse: collapse; font-size: .76rem; }
+        .fp-kt th, .fp-kt td { text-align: left; padding: .18rem .45rem; border-bottom: 1px solid #eef1f4; }
+        .fp-kt th { background: #f6f9fb; font-weight: 600; } .fp-kt .n { text-align: right; font-variant-numeric: tabular-nums; }
+        .fp-pre { margin: 0; font-size: .7rem; background: #f6f8fa; border-radius: 8px; padding: .5rem .6rem; overflow: auto; max-height: 340px; white-space: pre; color: #37474f; }
+        .fp-foot { display: flex; align-items: center; gap: .55rem; padding: .6rem 1rem .75rem; border-top: 1px solid #e6ebf0; font-size: .78rem; }
+        .fp-mode { display: inline-flex; align-items: center; gap: .35rem; color: #56707f; }
+        .fp-mode select { font: inherit; font-size: .76rem; border: 1px solid #cfd8de; border-radius: 6px; padding: .12rem .3rem; }
+        .fp-sum { color: #b42318; font-size: .76rem; max-width: 520px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .fp-rules { background: #fff; border-radius: 14px; box-shadow: 0 24px 70px rgba(10,30,50,.35); width: min(980px, 96vw); max-height: 92vh; display: flex; flex-direction: column; overflow: hidden; }
+        .fp-rbody { overflow: auto; padding: .4rem 1rem 1rem; }
+        .fp-rbody h4 { margin: .8rem 0 .3rem; font-size: .76rem; text-transform: uppercase; letter-spacing: .04em; color: #56707f; }
+        .fp-rr { display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: .6rem; padding: .35rem 0; border-bottom: 1px solid #f0f3f5; align-items: start; }
+        .fp-rl { display: flex; flex-direction: column; font-size: .78rem; } .fp-rl code { font-size: .7rem; color: #56707f; }
+        .fp-rc { display: flex; flex-wrap: wrap; gap: .25rem; align-items: center; }
+        .fp-chip { display: inline-flex; align-items: center; gap: .1rem; font-size: .72rem; background: #f1f4f7; border-radius: 999px; padding: .05rem .2rem .05rem .55rem; color: #37474f; }
+        .fp-chip.std { background: #04527d; color: #fff; padding-right: .55rem; font-weight: 600; }
+        .fp-chip.user { background: #e6f0fc; color: #1d5fae; font-weight: 600; }
+        .fp-chip.off { text-decoration: line-through; opacity: .55; }
+        .fp-chip button { border: 0; background: none; color: inherit; opacity: .6; cursor: pointer; font-size: .8rem; padding: 0 .2rem; }
+        .fp-chip button:hover { opacity: 1; color: #b42318; }
+        .fp-rc .fp-in { width: 170px; }
+        .fp-ruleslink { display: block; margin: .3rem auto 0; font: inherit; font-size: .7rem; color: #04527d; background: none; border: 0; cursor: pointer; text-decoration: underline; padding: 0; }
+        @media (max-width: 1000px) { .fp-main { grid-template-columns: 1fr; } .fp-files { flex-direction: row; overflow-x: auto; border-right: 0; border-bottom: 1px solid #e6ebf0; } .fp-file { min-width: 210px; } .fp-cols2, .fp-k2 { grid-template-columns: 1fr; } }
+        .fp-dlg select, .fp-rules select { font-family: inherit; font-size: 13px; line-height: normal; }
+        .fp-dlg select option, .fp-dlg select optgroup, .fp-rules select option, .fp-rules select optgroup { font-family: inherit; font-size: 13px; line-height: normal; font-weight: 400; font-style: normal; color: #1b2733; }
+        .fp-dlg select optgroup, .fp-rules select optgroup { font-weight: 600; color: #56707f; }
         /* mbon-meta-v2: Metadata & Plots tab */
         .mx, .mx-modal-bg, .mx-pop { --mx-ink: #1b2733; --mx-mut: #56707f; --mx-faint: #8a96a3; --mx-line: #e3e8ed; --mx-acc: #04527d; --mx-sel: #1b2733;
               --c-upload: #2a78d6; --c-manual: #1baf7a; --c-formula: #6250d6; --c-base: #b8c2cc; --c-core: #0e9aa7; --c-metric: #eda100;
@@ -1074,6 +1201,9 @@
         .mx-pvw { overflow: auto; max-height: 220px; margin-top: .35rem; border: 1px solid #eef1f4; border-radius: 8px; }
         .mx-pvw table { border-collapse: collapse; font-size: .7rem; } .mx-pvw th, .mx-pvw td { padding: .15rem .45rem; border-bottom: 1px solid #f3f5f7; white-space: nowrap; text-align: left; }
         .mx-pvw th { background: #f8fafb; position: sticky; top: 0; } .mx-pvw .key { background: #e6f0fc; }
+        .mx select, .mx-modal select, .mx-pop select { font-family: inherit; line-height: normal; }
+        .mx select option, .mx select optgroup, .mx-modal select option, .mx-modal select optgroup, .mx-pop select option, .mx-pop select optgroup { font-family: inherit; font-size: 13px; line-height: normal; font-weight: 400; font-style: normal; color: #1b2733; }
+        .mx select optgroup, .mx-modal select optgroup, .mx-pop select optgroup { font-weight: 600; color: #56707f; }
         /* mbon-contrast-v1: Contrast tab */
         .ab-wrap { max-width: 1500px; }
         .ab-sets { padding: .75rem .85rem; }
@@ -9327,7 +9457,7 @@
       '<div class="mx-mf"><span class="mx-mmsg"></span><button type="button" class="mx-btn" data-close>Cancel</button>' +
       (o.ok ? '<button type="button" class="mx-btn pri" data-ok>' + esc(o.ok) + '</button>' : '') + '</div></div>';
     document.body.appendChild(bg);
-    function close() { blurIn(bg); bg.remove(); document.removeEventListener('keydown', onKey, true); }
+    function close() { blurIn(bg); bg.remove(); document.removeEventListener('keydown', onKey, true); if (o.onClose) { var oc = o.onClose; o.onClose = null; try { oc(); } catch (e) { console.error(e); } } }
     function onKey(e) {
       if (e.key === 'Escape') { e.stopPropagation(); close(); }
       if (e.key === 'Enter' && o.enterOk !== false && e.target.tagName !== 'TEXTAREA' && bg.querySelector('[data-ok]')) { e.preventDefault(); bg.querySelector('[data-ok]').click(); }
@@ -10424,7 +10554,7 @@
     return null;
   }
 
-  function openImport(prefile) {
+  function openImport(prefile, done) {
     var IM = null, J = null, PICK = {}, POLICY = 'overwrite';
     var m = modal('Import metadata',
       '<div class="mx-imp">' +
@@ -10432,7 +10562,7 @@
           '<input type="file" data-f="file" accept=".csv,.tsv,.txt,.tab,.xlsx,.xlsm,.xls,.ods,.json" hidden></div>' +
         '<details class="mx-paste"><summary>…or paste a table (from Excel, Google Sheets, a CTD export)</summary><textarea class="mx-in mx-code" data-f="paste" rows="5" placeholder="Copy cells including the header row and paste here"></textarea><button type="button" class="mx-btn sm" data-f="usepaste">Use pasted table</button></details>' +
         '<div class="mx-impbody" hidden></div>' +
-      '</div>', { ok: 'Import', wide: true, enterOk: false, onOk: function () { return doImport(); } });
+      '</div>', { ok: 'Import', wide: true, enterOk: false, onClose: done, onOk: function () { return doImport(); } });
     var bg = m.el, okb = bg.querySelector('[data-ok]'); okb.disabled = true;
     var body = bg.querySelector('.mx-impbody'), fin = bg.querySelector('[data-f="file"]'), drop = bg.querySelector('.mx-drop');
     bg.querySelector('[data-f="pick"]').addEventListener('click', function () { fin.click(); });
@@ -11832,7 +11962,7 @@
     select: function (sids) { setSel(sids || [], 'set'); },
     selected: function () { return Object.keys(SEL); },
     addPlot: function (type, o) { insertCard(newCard(type, o || {})); },
-    openImport: function () { if (!D) prepare(); openImport(); },
+    openImport: function (file, done) { if (!D) prepare(); openImport(file || null, done); },
     columns: function () { if (!D) prepare(); return D.cols.order.map(function (k) { var c = D.cols.by[k]; return { key: k, label: c.label, kind: c.kind, type: c.type }; }); },
     value: function (sid, k) { if (!D) prepare(); return rawVal(D.rowBy[sid], k); },
     setCell: function (sid, k, v) { if (!D) prepare(); var b = []; var ok = setCell(sid, k, v, b); commitBatch(b, 'API edit'); return ok; },
@@ -17952,7 +18082,7 @@
     // FAIRe metadata (sample / experimentRun / project sheets) before data files,
     // so an Ocean DNA Explorer feature table dropped together with them links its
     // libraries to samples and coordinates straight away.
-    var prio = function (f) { return /samplemetadata|experimentrunmetadata|projectmetadata|faire/i.test(f.name) ? 0 : 1; };
+    var prio = function (f) { return (f._mbonKind && /^faire_/.test(f._mbonKind)) || /samplemetadata|experimentrunmetadata|projectmetadata|faire/i.test(f.name) ? 0 : 1; };   // mbon-fileprep-v1
     files = Array.prototype.slice.call(files).sort(function (a, b) { return prio(a) - prio(b); });
     Array.prototype.forEach.call(files, function (f) {
       chain = chain.then(function () { return readFile(f).then(function (parsed) {
@@ -22044,6 +22174,1177 @@
     arr.sort(function (a, b) { return rank(a) - rank(b); });
     return _wlxHandleFiles(arr);
   };
+  // ===================== Import check (mbon-fileprep-v1) =====================
+  // FAIRe checklist v1.0.x terms seen in the NOAA / MBON templates (sample, experimentRun, project),
+  // requirement levels (M / HR / R / O) and drop-down vocabularies (MBON_Data.xlsx "Drop-down values").
+  var FP_TERMS = {"sample":["Bottle","Cruise Number","Sample Depth","Station","ammonium","ammonium_unit","assay_name","assay_name_old","bcid","biological_rep_relation","biosample_accession","carbonate","carbonate_unit","chlorophyll","concentration","concentration_method","concentration_unit","country","cruise_id","ctd_bottle_no","ctd_bottle_number","ctd_cast_number","cup_no","date_ext","decimalLatitude","decimalLongitude","density","depth_category","diss_inorg_carb","diss_inorg_carb_AOML","diss_inorg_carb_unit","diss_inorg_nitro","diss_inorg_nitro_unit","diss_org_carb","diss_org_carb_unit","diss_org_nitro","diss_org_nitro_unit","diss_oxygen","diss_oxygen_unit","dna_cleanup_0_1","dna_cleanup_method","dna_conc","dna_conc_unit","dna_store_loc","dna_yield","dna_yield_unit","durationTrapClosed","elev","elution_vol","elution_vol_unit","env_broad_scale","env_local_scale","env_medium","eventDate","eventDateEnd","eventDateMidpoint","eventDateStart","eventDurationValue","expeditionEndDate","expeditionLocation","expeditionName","expeditionReportName","expeditionReportURL","expeditionStartDate","expeditionURL","expedition_id","extract_id","extract_number","extract_plate","extract_well_number","extract_well_position","extraction_date","extraction_plate_id","extraction_status","extraction_well_number","extraction_well_position","filter_diameter","filter_material","filter_name","filter_passive_active_0_1","filter_surface_area","geo_loc_name","geomeName","geomeURL","habitat_code","habitat_natural_artificial_0_1","hydrogen_ion","hydrogen_ion_unit","lab_note","lat_lon","light_intensity","line_id","locality","materialSampleID","maximumDepthInMeters","microHabitat","minimumDepthInMeters","nceiDataArchiveURL","nceiDataLandingURL","ncei_doi","ncei_sample_id","neg_cont_type","nitrate","nitrate_and_nitrite","nitrate_plus_nitrite","nitrate_plus_nitrite_unit","nitrate_unit","nitrite","nitrite_unit","nitro","nitro_unit","notes","notes_sampling","nucl_acid_ext","nucl_acid_ext_kit","nucl_acid_ext_lysis","nucl_acid_ext_method_additional","nucl_acid_ext_modify","nucl_acid_ext_sep","omega_arag","org_carb","org_carb_unit","org_matter","org_matter_unit","org_nitro","org_nitro_unit","organism","part_inorg_carb_flux","part_opal_flux","part_org_carb","part_org_carb_flux","part_org_carb_unit","part_org_nitro","part_org_nitro_flux","part_org_nitro_unit","pco2","pco2_unit","ph","ph_meth","phosphate","phosphate_unit","plate_number","pool_dna_num","pos_cont_type","precip_chem_prep","precip_force_prep","precip_temp_prep","precip_time_prep","prefilter_material","prep_method_additional","prepped_samp_store_dur","prepped_samp_store_sol","prepped_samp_store_temp","pressure","pressure_unit","pump_flow_rate","pump_flow_rate_unit","ratioOfAbsorbance260_280","reefname","region","rel_cont_id","replicate_number","salinity","samp_category","samp_collect_device","samp_collect_method","samp_collect_notes","samp_mat_process","samp_name","samp_number","samp_size","samp_size_unit","samp_store_dur","samp_store_loc","samp_store_method_additional","samp_store_sol","samp_store_temp","samp_vol_we_dna_ext","samp_vol_we_dna_ext_unit","samp_weather","sample_ID","sample_composed_of","sample_derived_from","sample_replicate","serial_number","short_name","silicate","silicate_unit","site_type","site_type_abrev","size_frac","size_frac_low","solar_irradiance","station","station_id","stationed_sample_dur","suspend_part_matter","swimmers_0_1","swimmers_notes","swimmers_type","temp","terrig_flux","tidal_stage","tot_alkalinity","tot_alkalinity_unit","tot_carb","tot_carb_unit","tot_depth_water_col","tot_diss_nitro","tot_diss_nitro_unit","tot_inorg_nitro","tot_inorg_nitro_unit","tot_mass_flux","tot_nitro","tot_nitro_cont_meth","tot_nitro_content","tot_nitro_content_unit","tot_nitro_unit","tot_org_c_meth","tot_org_carb","tot_org_carb_unit","tot_part_carb","tot_part_carb_unit","transmission","transmittance","transmittance_unit","turbidity","verbatimCoordinateSystem","verbatimEventDate","verbatimEventTime","verbatimLatitude","verbatimLongitude","verbatimSRS","waterBody","water_current","well_number","well_position","wind_direction","wind_speed"],"run":["assay_name","associatedSequences","checksum_filename","checksum_filename2","filename","filename2","input_read_count","instrument","lib_conc","lib_conc_meth","lib_conc_unit","lib_id","mid_forward","mid_reverse","otu_num_tax_assigned","output_otu_num","output_read_count","pcr_plate_id","pcr_well_number","pcr_well_position","phix_perc","samp_name","seq_run_id"],"project":["accessRights","adapter_forward","adapter_reverse","ampliconSize","amplificationReactionVolume","annealingTemp","assay_name","assay_type","assay_validation","associated_resource","barcoding_pcr_appr","bibliographicCitation","biological_rep","bioproject_accession","block_ref","block_seq","block_taxa","checkls_ver","checksum_method","code_repo","commercial_mm","custom_mm","dataDescriptor","dataGeneralizations","expedition_id","informationWithheld","inhibition_check","inhibition_check_0_1","institution","institutionID","instrument","lib_layout","lib_screen","license","mod_date","neg_cont_0_1","nucl_acid_amp","parent_project_id","pcr2_amplificationReactionVolume","pcr2_analysis_software","pcr2_annealingTemp","pcr2_commercial_mm","pcr2_cond","pcr2_custom_mm","pcr2_cycles","pcr2_dna_vol","pcr2_method_additional","pcr2_plate_id","pcr2_thermocycler","pcr_0_1","pcr_analysis_software","pcr_cond","pcr_cycles","pcr_dna_vol","pcr_method_additional","pcr_primer_conc_forward","pcr_primer_conc_reverse","pcr_primer_forward","pcr_primer_name_forward","pcr_primer_name_reverse","pcr_primer_reference_forward","pcr_primer_reference_reverse","pcr_primer_reverse","pcr_primer_vol_forward","pcr_primer_vol_reverse","pcr_rep","platform","pos_cont_0_1","probeQuencher","probeReporter","probe_conc","probe_ref","probe_seq","project_contact","project_id","project_name","recordedBy","recordedByID","rightsHolder","sample_type","seq_kit","seq_method_additional","sequencing_location","ship_crs_expocode","short_name","sterilise_method","study_factor","targetTaxonomicAssay","targetTaxonomicScope","target_gene","target_subfragment","thermocycler","woce_sect"],"levels":{"expedition_id":"R","ctd_bottle_number":"O","depth_category":"O","lab_note":"O","serial_number":"O","samp_category":"M","neg_cont_type":"M","pos_cont_type":"M","materialSampleID":"R","sample_derived_from":"O","sample_composed_of":"O","rel_cont_id":"R","biological_rep_relation":"O","extract_number":"O","plate_number":"O","well_number":"O","well_position":"O","extraction_status":"O","decimalLongitude":"M","decimalLatitude":"M","verbatimLongitude":"O","verbatimLatitude":"O","verbatimCoordinateSystem":"O","verbatimSRS":"O","geo_loc_name":"M","eventDate":"M","eventDurationValue":"O","verbatimEventDate":"O","verbatimEventTime":"O","env_broad_scale":"M","env_local_scale":"M","env_medium":"M","habitat_natural_artificial_0_1":"R","samp_collect_method":"R","samp_collect_device":"R","samp_size":"HR","samp_size_unit":"HR","samp_store_temp":"HR","samp_store_sol":"HR","samp_store_dur":"HR","samp_store_loc":"O","dna_store_loc":"O","samp_store_method_additional":"O","samp_mat_process":"R","filter_passive_active_0_1":"R","stationed_sample_dur":"R","pump_flow_rate":"O","pump_flow_rate_unit":"O","prefilter_material":"O","size_frac_low":"HR","size_frac":"HR","filter_diameter":"R","filter_surface_area":"R","filter_material":"HR","filter_name":"R","precip_chem_prep":"HR","precip_force_prep":"HR","precip_time_prep":"HR","prepped_samp_store_temp":"R","prepped_samp_store_sol":"R","prepped_samp_store_dur":"R","prep_method_additional":"O","date_ext":"O","samp_vol_we_dna_ext":"HR","samp_vol_we_dna_ext_unit":"HR","nucl_acid_ext_lysis":"R","nucl_acid_ext_sep":"R","nucl_acid_ext":"HR","nucl_acid_ext_kit":"HR","nucl_acid_ext_modify":"R","dna_cleanup_0_1":"R","dna_cleanup_method":"R","concentration":"R","concentration_unit":"R","concentration_method":"O","ratioOfAbsorbance260_280":"O","pool_dna_num":"R","nucl_acid_ext_method_additional":"O","assay_name":"M","samp_weather":"O","minimumDepthInMeters":"R","maximumDepthInMeters":"R","tot_depth_water_col":"R","temp":"O","chlorophyll":"O","light_intensity":"O","ph":"O","ph_meth":"O","salinity":"O","turbidity":"O","diss_oxygen":"O","diss_oxygen_unit":"O","transmission":"O","density":"O","cruise_id":"R","site_type":"R","extract_plate":"O","extract_well_number":"O","extract_well_position":"O","lat_lon":"O","precip_temp_prep":"HR","suspend_part_matter":"O","tidal_stage":"O","water_current":"O","solar_irradiance":"O","wind_direction":"O","wind_speed":"O","diss_inorg_carb":"O","diss_inorg_carb_unit":"O","diss_inorg_nitro":"O","diss_inorg_nitro_unit":"O","diss_org_carb":"O","diss_org_carb_unit":"O","diss_org_nitro":"O","diss_org_nitro_unit":"O","tot_diss_nitro":"O","tot_diss_nitro_unit":"O","tot_inorg_nitro":"O","tot_inorg_nitro_unit":"O","tot_nitro":"O","tot_nitro_unit":"O","tot_part_carb":"O","tot_part_carb_unit":"O","tot_org_carb":"O","tot_org_carb_unit":"O","tot_org_c_meth":"O","tot_nitro_content":"O","tot_nitro_content_unit":"O","tot_nitro_cont_meth":"O","tot_carb":"O","tot_carb_unit":"O","part_org_carb":"O","part_org_carb_unit":"O","part_org_nitro":"O","part_org_nitro_unit":"O","nitrate":"O","nitrate_unit":"O","nitrite":"O","nitrite_unit":"O","nitro":"O","nitro_unit":"O","org_carb":"O","org_carb_unit":"O","org_matter":"O","org_matter_unit":"O","org_nitro":"O","org_nitro_unit":"O","ammonium":"O","ammonium_unit":"O","carbonate":"O","carbonate_unit":"O","hydrogen_ion":"O","nitrate_plus_nitrite":"O","nitrate_plus_nitrite_unit":"O","omega_arag":"O","pco2":"O","pco2_unit":"O","phosphate":"O","phosphate_unit":"O","pressure":"O","pressure_unit":"R","silicate":"R","silicate_unit":"R","tot_alkalinity":"R","tot_alkalinity_unit":"R","transmittance":"R","transmittance_unit":"R","biosample_accession":"R","organism":"R","samp_collect_notes":"R","dna_yield":"R","dna_yield_unit":"R","short_name":"M","cup_no":"O","station":"O","ctd_bottle_no":"O","sample_replicate":"O","notes_sampling":"O","ncei_doi":"O","ncei_sample_id":"O","extraction_plate_id":"O","extraction_well_number":"O","extraction_well_position":"O","extraction_date":"O","eventDateStart":"O","eventDateMidpoint":"O","eventDateEnd":"O","durationTrapClosed":"O","swimmers_0_1":"O","swimmers_type":"O","swimmers_notes":"O","elution_vol":"O","elution_vol_unit":"O","elev":"O","total_alkalinty":"O","total_alkalinty_AOML":"O","diss_inorg_carb_AOML":"O","nitrate_and_nitrite":"O","tot_mass_flux":"O","part_org_carb_flux":"O","part_inorg_carb_flux":"O","part_opal_flux":"O","terrig_flux":"O","part_org_nitro_flux":"O","line_id":"R","station_id":"R","ctd_cast_number":"R","replicate_number":"R","extract_id":"R","dna_conc":"O","dna_conc_unit":"O","hydrogen_ion_unit":"O","expeditionName":"O","expeditionURL":"O","nceiDataLandingURL":"O","nceiDataArchiveURL":"O","expeditionReportName":"O","expeditionReportURL":"O","expeditionStartDate":"O","expeditionEndDate":"O","expeditionLocation":"O","geomeName":"O","geomeURL":"O","locality":"O","country":"O","bcid":"O","waterBody":"O","microHabitat":"O","assay_name_old":"M","pcr_plate_id":"M","lib_id":"M","seq_run_id":"M","lib_conc":"R","lib_conc_unit":"R","lib_conc_meth":"R","phix_perc":"R","mid_forward":"O","mid_reverse":"O","filename":"R","filename2":"R","checksum_filename":"R","checksum_filename2":"R","associatedSequences":"R","input_read_count":"R","output_read_count":"R","output_otu_num":"R","otu_num_tax_assigned":"R","pcr_well_position":"R","pcr_well_number":"R","instrument":"R"},"vocab":{"assay_type":["targeted","metabarcoding","other:"],"samp_category":["sample","negative control","positive control","PCR standard","other:"],"neg_cont_type":["site negative","field negative","process negative","extraction negative","PCR negative","other:"],"verbatimCoordinateSystem":["decimal degrees","degrees minutes seconds","UTM","other:"],"verbatimSRS":["WGS84","NAD84","NAD27","GDA94","GDA2020","ETRS89","JGD2000","other:"],"samp_size_unit":["mL","L","mg","g","kg","cm2","m2","cm3","m3","other:"],"samp_store_sol":["ethanol","sodium acetate","longmire","lysis buffer","none","other:"],"pump_flow_rate_unit":["m3/s","m3/min","m3/h","L/s","L/min","L/h","other:"],"filter_material":["cellulose","cellulose ester","glass fiber","thermoplastic membrane","track etched polycarbonate","nylon","polyethersulfone","other:"],"precip_chem_prep":["ethanol","isopropanol","sodium chloride","other:"],"prepped_samp_store_sol":["ethanol","sodium acetate","longmire","lysis buffer","none","other:"],"samp_vol_we_dna_ext_unit":["mL","L","mg","g","kg","cm2","m2","cm3","m3","other:"],"nucl_acid_ext_lysis":["physical","chemical","enzymatic","thermal","osmotic","other:"],"nucl_acid_ext_sep":["column-based","magnetic beads","centrifugation","precipitation","phenol chloroform","gel electrophoresis","other:"],"concentration_unit":["ng/µl","copies/µl","other:"],"target_gene":["12S rRNA (SSU mitochondria)","16S rRNA (LSU mitochondria)","16S rRNA (SSU prokaryote)","23S rRNA (LSU prokaryote)","18S rRNA (SSU eukaryote)","28S rRNA (LSU eukaryote)","rbcL","CytB","COI","COII","COIII","nifH","ITS","ND1","ND2","ND3","ND4","ND5","ND6","amoA","rpoB","rpoC1","rpoC2","matK","trnH","trnL","psbK","D-loop","other:"],"probeQuencher":["Zero-End Quencher (ZEN)","TAMRA","lowa Black","Minor Groove Binder (MGB)","Black Hole Quencher (BHQ)","other:"],"amp_vis_method":["qPCR","dPCR","gel electrophoresis","CE-PCR","LAMP","other:"],"pcr_assay_lod_unit":["copies/reaction","copies/µL","ng/reaction","ng/µL","other:"],"pcr_assay_loq_unit":["copies/reaction","copies/µL","ng/reaction","ng/µL","other:"],"std_type":["synthetic double-stranded DNA","plasmid","amplicon","gDNA","other:"],"std_conc_unit":["copies/reaction","copies/µL of DNA extract","copies/µL of reaction","ng/reaction","ng/µL of DNA extract","ng/µL of reaction","other:"],"estimatedNumberOfCopies_method":["Ct/Cq with standard curve","Ct/Cq with standard bionomial data","direct output from the PCR instrument used","gel fluorescence intensities","other:"],"estimatedNumberOfCopies_unit":["copies/reaction","copies/µL of DNA extract","copies/µL of reaction","ng/reaction","ng/µL of DNA extract","ng/µL of reaction","other:"],"estimatedNumberOfCopies_error_type":["standard error","standard deviation","95% confidence interval","other:"],"barcoding_pcr_appr":["one-step PCR","two-step PCR","ligation-based","other:"],"platform":["ILLUMINA","BGISEQ","CAPILLARY","DNBSEQ","ELEMENT","GENAPSYS","GENEMIND","HELICOS","ION_TORRENT","LS454","OXFORD_NANOPORE","PACBIO_SMRT","TAPESTRI","VELA_DIAGNOSTICS","ULTIMA","other:"],"lib_layout":["paired end","single end","other:"],"lib_conc_unit":["ng/µL","nM","pM","other:"],"checksum_method":["MD5","SHA-256","CRC-32","other:"],"error_rate_type":["Phred score","expected error rate","other:"],"min_reads_cutoff_unit":["reads","%","other:"],"tax_assign_cat":["sequence similarity","sequence composition","phylogeny","probabilistic","other:"],"taxonRank":["kingdom","phylum","class","order","family","genus","species","other:"],"host_tot_mass_unit":["mg","g","kg","other:"],"host_height_unit":["mm","cm","m","other:"],"host_length_unit":["mm","cm","m","other:"],"diss_inorg_carb_unit":["µM","mol/m3","mmol/m3","µmol/m3","mol/L","mmol/L","µmol/L","mg/L","µg/L","µmol/kg","mmol/kg","parts per million","other:"],"diss_inorg_nitro_unit":["µM","mol/m3","mmol/m3","µmol/m3","mol/L","mmol/L","µmol/L","mg/L","µg/L","µmol/kg","mmol/kg","parts per million","other:"],"diss_org_carb_unit":["µM","mol/m3","mmol/m3","µmol/m3","mol/L","mmol/L","µmol/L","mg/L","µg/L","µmol/kg","mmol/kg","parts per million","other:"],"diss_org_nitro_unit":["µM","mol/m3","mmol/m3","µmol/m3","mol/L","mmol/L","µmol/L","mg/L","µg/L","µmol/kg","mmol/kg","parts per million","other:"],"diss_oxygen_unit":["mg/L","µg/L","µM","mol/m3","mmol/m3","µmol/m3","mol/L","mmol/L","µmol/L","mg/L","µg/L","mL/L","mmol/kg","parts per million","other:"],"tot_diss_nitro_unit":["µM","mol/m3","mmol/m3","µmol/m3","mol/L","mmol/L","µmol/L","mg/L","µg/L","µmol/kg","mmol/kg","parts per million","other:"],"tot_inorg_nitro_unit":["µM","mol/m3","mmol/m3","µmol/m3","mol/L","mmol/L","µmol/L","mg/L","µg/L","µmol/kg","mmol/kg","parts per million","other:"],"tot_nitro_unit":["µM","mol/m3","mmol/m3","µmol/m3","mol/L","mmol/L","µmol/L","mg/L","µg/L","µmol/kg","mmol/kg","parts per million","other:"],"tot_part_carb_unit":["µM","mol/m3","mmol/m3","µmol/m3","mol/L","mmol/L","µmol/L","mg/L","µg/L","µmol/kg","mmol/kg","parts per million","other:"],"tot_org_carb_unit":["µM","mol/m3","mmol/m3","µmol/m3","mol/L","mmol/L","µmol/L","mg/L","µg/L","µmol/kg","mmol/kg","parts per million","other:"],"tot_nitro_content_unit":["µM","mol/m3","mmol/m3","µmol/m3","mol/L","mmol/L","µmol/L","mg/L","µg/L","µmol/kg","mmol/kg","parts per million","other:"],"tot_carb_unit":["µM","mol/m3","mmol/m3","µmol/m3","mol/L","mmol/L","µmol/L","mg/L","µg/L","µmol/kg","mmol/kg","parts per million","other:"],"part_org_carb_unit":["µM","mol/m3","mmol/m3","µmol/m3","mol/L","mmol/L","µmol/L","mg/L","µg/L","µmol/kg","mmol/kg","parts per million","other:"],"part_org_nitro_unit":["µM","mol/m3","mmol/m3","µmol/m3","mol/L","mmol/L","µmol/L","mg/L","µg/L","µmol/kg","mmol/kg","parts per million","other:"],"nitrate_unit":["µM","mol/m3","mmol/m3","µmol/m3","mol/L","mmol/L","µmol/L","mg/L","µg/L","µmol/kg","mmol/kg","parts per million","other:"],"nitrite_unit":["µM","mol/m3","mmol/m3","µmol/m3","mol/L","mmol/L","µmol/L","mg/L","µg/L","µmol/kg","mmol/kg","parts per million","other:"],"nitro_unit":["µM","mol/m3","mmol/m3","µmol/m3","mol/L","mmol/L","µmol/L","mg/L","µg/L","µmol/kg","mmol/kg","parts per million","other:"],"org_carb_unit":["µM","mol/m3","mmol/m3","µmol/m3","mol/L","mmol/L","µmol/L","mg/L","µg/L","µmol/kg","mmol/kg","parts per million","other:"],"org_matter_unit":["µM","mol/m3","mmol/m3","µmol/m3","mol/L","mmol/L","µmol/L","mg/L","µg/L","µmol/kg","mmol/kg","parts per million","other:"],"org_nitro_unit":["µM","mol/m3","mmol/m3","µmol/m3","mol/L","mmol/L","µmol/L","mg/L","µg/L","µmol/kg","mmol/kg","parts per million","other:"]}};
+
+  // Every file dropped or chosen anywhere in the report opens a preview first:
+  // what it was detected as (and why — overridable), which sheet / header row
+  // is used, checks with one-click fixes (misspelt FAIRe headers, missing key
+  // columns, coordinates, dates, duplicates, vocabularies, matches with the
+  // loaded samples…), a key-column mapping (lat → decimalLatitude …) backed by
+  // editable "column name rules", an editable grid and a fixed-copy download.
+  // Untouched files go to the existing pipeline byte for byte; changed ones are
+  // rebuilt (TSV / CSV / XLSX) and routed by the chosen type.
+  // API: window.MBONFilePrep { open(files), openRules(), rules(), prefs() }.
+  var FP_LS = "mbon.fileprep.v1";
+  function fpPrefs() {
+    var d = { mode: "always", add: {}, remove: {} };
+    try { var o = JSON.parse(localStorage.getItem(FP_LS) || "null"); if (o) { d.mode = o.mode || d.mode; d.add = o.add || {}; d.remove = o.remove || {}; } } catch (e) { /* defaults */ }
+    return d;
+  }
+  function fpSavePrefs(p) { try { localStorage.setItem(FP_LS, JSON.stringify(p)); } catch (e) { /* storage full */ } }
+  function fpN(s) { return String(s == null ? "" : s).toLowerCase().replace(/[^a-z0-9]+/g, ""); }
+  function fpStr(v) {
+    if (v == null) return "";
+    if (v instanceof Date) return mbonCellText(v);
+    if (typeof v === "number") return isFinite(v) ? String(+v.toPrecision(15)) : "";
+    return String(v).trim();
+  }
+  function fpBlankVal(v) { var s = fpStr(v).toLowerCase(); return !s || s === "nan" || s === "na" || s === "n/a" || s === "null" || s === "none" || /^(missing|not applicable|not provided|not collected)\b/.test(s); }
+
+  // ---- key fields: canonical name, names the report already reads, aliases ----
+  var FP_FIELDS = {
+    samp_name: { label: "Sample name / ID", accept: ["samp_name"], alias: ["sample_name", "samplename", "sample", "sample id", "sample_id", "sampleid", "sample code", "sample_code"] },
+    samp_number: { label: "Sample number", accept: ["samp_number", "sample_ID"], alias: ["sample_number", "samp_no", "sample_no", "sampno", "sample #", "sample#", "sample num"] },
+    decimalLatitude: { label: "Latitude (decimal °)", accept: ["decimalLatitude"], alias: ["lat", "latitude", "lat_dd", "latitude_dd", "lattitude", "decimal_latitude", "decimallat", "lat_deg", "gps_lat", "start_lat", "start_latitude", "latitude (dd)", "lat (dd)"] },
+    decimalLongitude: { label: "Longitude (decimal °)", accept: ["decimalLongitude"], alias: ["lon", "long", "lng", "longitude", "lon_dd", "long_dd", "longitude_dd", "decimal_longitude", "decimallon", "decimallong", "lon_deg", "gps_lon", "gps_long", "start_lon", "start_longitude", "longitude (dd)", "lon (dd)"] },
+    eventDate: { label: "Collection date", accept: ["eventDate"], alias: ["date", "collection_date", "collection date", "collectiondate", "sampling_date", "sample_date", "event_date", "datetime", "date_collected", "sampledate", "date sampled"] },
+    station_id: { label: "Station", accept: ["station_id", "Station", "ctd_bottle_number", "site"], alias: ["station", "stn", "station_name", "site_id", "site_name", "location_id"] },
+    expedition_id: { label: "Cruise / expedition", accept: ["expedition_id", "Cruise Number", "cruise_id"], alias: ["cruise", "cruise_number", "cruise no", "cruise_no", "expedition", "trip", "survey"] },
+    minimumDepthInMeters: { label: "Min depth (m)", accept: ["minimumDepthInMeters"], alias: ["min_depth", "depth_min", "minimum_depth", "min depth (m)", "depth_from"] },
+    maximumDepthInMeters: { label: "Max depth (m)", accept: ["maximumDepthInMeters"], alias: ["max_depth", "depth_max", "maximum_depth", "max depth (m)", "depth_to"] },
+    depth: { label: "Sample depth (m) → min & max", accept: [], alias: ["depth", "depth_m", "depth (m)", "sample_depth_m", "sampling_depth", "depth_meters", "depth_mtrs"], special: "depth" },
+    tot_depth_water_col: { label: "Water column depth (m)", accept: ["tot_depth_water_col"], alias: ["bottom_depth", "water_depth", "total_depth", "station_depth", "depth_bottom", "tot_depth"] },
+    temp: { label: "Temperature (°C)", accept: ["temp"], alias: ["temperature", "water_temp", "water_temperature", "temp_c", "temperature_c", "sst", "temperature (c)", "temp (c)"] },
+    salinity: { label: "Salinity", accept: ["salinity"], alias: ["sal", "psu", "salinity_psu", "salinity (psu)", "sal00"] },
+    samp_category: { label: "Sample category", accept: ["samp_category"], alias: ["sample_type", "sample_category", "category"] },
+    lib_id: { label: "Library ID", accept: ["lib_id"], alias: ["library", "library_id", "libid", "lib", "library name"] },
+    assay_name: { label: "Assay / marker", accept: ["assay_name"], alias: ["assay", "marker", "primer", "primer_set"] },
+    featureid: { label: "Feature / ASV ID (first column)", accept: ["featureid", "#OTU ID", "OTU ID", "Feature ID", "ASV ID", "otuid", "asvid"], alias: ["asv", "asv_id", "otu", "otu_id", "feature", "seq_id", "sequence_id", "id"] },
+    taxonomy: { label: "Taxonomy string", accept: ["taxonomy"], alias: ["taxon", "lineage", "classification", "taxa", "tax"] },
+    UID: { label: "UID", accept: ["UID"], alias: ["sample uid", "sampleuid"] },
+    JobID: { label: "Job ID", accept: ["JobID"], alias: ["job", "job_id", "job id"] },
+    ClientSampleID: { label: "Client sample ID", accept: ["ClientSampleID"], alias: ["client_sample_id", "client id", "sample_name", "sample"] },
+    Latitude: { label: "Latitude", accept: ["Latitude"], alias: ["lat", "decimallatitude", "lat_dd"] },
+    Longitude: { label: "Longitude", accept: ["Longitude"], alias: ["lon", "long", "lng", "decimallongitude", "lon_dd"] },
+    CollectionDate: { label: "Collection date", accept: ["CollectionDate"], alias: ["date", "collection_date", "eventdate", "sampling_date"] },
+    TaxID: { label: "Taxon ID", accept: ["TaxID"], alias: ["taxid", "tax_id", "taxonomy_id"] },
+    Count: { label: "Read count", accept: ["Count"], alias: ["reads", "read_count", "count", "sequences", "n"] }
+  };
+  var FP_ROLE_REQ = { samp_name: "id", samp_number: "id", decimalLatitude: "rec", decimalLongitude: "rec", eventDate: "rec", lib_id: "req", featureid: "req", UID: "req", TaxID: "req", Count: "req", JobID: "req" };
+
+  // ---- file kinds ------------------------------------------------------------
+  var FP_KINDS = {
+    k2: { label: "Kraken2 report", cat: "Reads", desc: "One sample per file: species read counts (rank S). You link it to a sample next." },
+    bracken: { label: "Bracken abundance table", cat: "Reads", desc: "Converted to a Kraken2-style report (species rows; no lineage, so group = Unknown)." },
+    asv_wb: { label: "Wilderlab ASV workbook", cat: "Reads", desc: "metadata + aggregated sheets (Wilder_01)." },
+    ode_table: { label: "ASV / feature count table", cat: "Reads", desc: "Feature ID × library read counts (Ocean DNA Explorer, QIIME). Needs its ASV taxonomy file.", roles: ["featureid"] },
+    wl_records: { label: "Wilderlab API records", cat: "Reads", desc: "UID × TaxID read counts. Needs the samples table.", roles: ["UID", "TaxID", "Count"] },
+    wl_public: { label: "Wilderlab public report", cat: "Reads", desc: "A public sample / batch report (HTML) or its taxon CSV." },
+    faire_sample: { label: "Sample metadata (FAIRe / MBON template)", cat: "Metadata", desc: "Replaces matching samples’ metadata, station and coordinates.",
+      roles: ["samp_name", "samp_number", "decimalLatitude", "decimalLongitude", "eventDate", "station_id", "expedition_id", "minimumDepthInMeters", "maximumDepthInMeters", "depth", "tot_depth_water_col", "temp", "salinity", "samp_category"] },
+    custom_meta: { label: "Extra columns (CTD, weather, lab…)", cat: "Metadata", desc: "Opens Metadata & Plots → Import: adds columns matched by sample, station, date or cruise; keeps existing metadata." },
+    faire_run: { label: "FAIRe experimentRunMetadata", cat: "Metadata", desc: "Links sequencing libraries to samples.", roles: ["lib_id", "samp_name", "assay_name"] },
+    faire_project: { label: "FAIRe projectMetadata", cat: "Metadata", desc: "Project-level terms (term_name / project_level)." },
+    wl_samples: { label: "Wilderlab API samples", cat: "Metadata", desc: "JobID, UID, ClientSampleID, coordinates, dates.", roles: ["JobID", "UID", "ClientSampleID", "Latitude", "Longitude", "CollectionDate"] },
+    w02_samples: { label: "Wilderlab Samples table (Wilder_02)", cat: "Metadata", desc: "Pairs with the Taxa table.", roles: ["UID"] },
+    wl_jobs: { label: "Wilderlab API jobs", cat: "Metadata", desc: "Job list (JobID, references, dates).", roles: ["JobID"] },
+    ode_taxa: { label: "ASV taxonomy (asvTaxaFeatures)", cat: "Taxonomy", desc: "Feature ID → taxonomy. Pairs with the count table.", roles: ["featureid", "taxonomy"] },
+    wl_taxa: { label: "Wilderlab taxa table", cat: "Taxonomy", desc: "TaxID, ParentTaxID, Rank, Name — lineages for Wilderlab data.", roles: ["TaxID"] },
+    unknown: { label: "Not recognised", cat: "Other", desc: "Pick what this file is, or skip it." },
+    skip: { label: "Skip — don’t import", cat: "Other", desc: "This file is left out." }
+  };
+  var FP_TABLE_KINDS = { ode_table: 1, wl_records: 1, faire_sample: 1, custom_meta: 1, faire_run: 1, faire_project: 1, wl_samples: 1, w02_samples: 1, wl_jobs: 1, ode_taxa: 1, wl_taxa: 1, unknown: 1, asv_wb: 1 };
+  var FP_PAIRS = { ode_table: ["ode_taxa"], ode_taxa: ["ode_table"], wl_records: ["wl_samples", "w02_samples"], w02_samples: ["wl_taxa", "wl_records"] };
+
+  // accepted names / aliases with the user's rules applied
+  function fpRule(f) {
+    var F = FP_FIELDS[f], P = FP.prefs || fpPrefs(), rm = (P.remove[f] || []).map(fpN);
+    var alias = F.alias.map(fpN).filter(function (a) { return rm.indexOf(a) < 0; });
+    (P.add[f] || []).forEach(function (a) { var n = fpN(a); if (n && alias.indexOf(n) < 0) alias.push(n); });
+    return { accept: F.accept.map(fpN), alias: alias };
+  }
+  var FP_KNOWN = null;   // every name worth scoring a header row on
+  function fpKnown() {
+    if (FP_KNOWN) return FP_KNOWN;
+    var k = {};
+    [FP_TERMS.sample, FP_TERMS.run, FP_TERMS.project].forEach(function (l) { l.forEach(function (t) { k[fpN(t)] = 1; }); });
+    Object.keys(FP_FIELDS).forEach(function (f) { FP_FIELDS[f].accept.concat(FP_FIELDS[f].alias).forEach(function (a) { k[fpN(a)] = 1; }); });
+    ["termname", "projectlevel", "requirementlevelcode", "section", "scientificname", "rank", "commonname", "group", "parenttaxid", "name", "sid", "clientsampleid", "submissiondate", "assaypanel",
+     "dnasequence", "verbatimidentification", "kingdom", "phylum", "class", "order", "family", "genus", "species", "domain", "confidence", "taxonomylvl", "newestreads", "fractiontotalreads"].forEach(function (x) { k[x] = 1; });
+    FP_KNOWN = k; return k;
+  }
+
+  // ---- reading ---------------------------------------------------------------
+  function fpReadAsync(file, how) {
+    return new Promise(function (res, rej) {
+      var r = new FileReader();
+      r.onerror = function () { rej(new Error("could not read " + file.name)); };
+      r.onload = function (e) { res(e.target.result); };
+      if (how === "text") r.readAsText(file); else r.readAsArrayBuffer(file);
+    });
+  }
+  // text → { grid, rowNo } with every line kept (comments too), quote-aware
+  function fpParseText(text) {
+    text = String(text || "").replace(/^﻿/, "");
+    var lines = text.split(/\r\n|\n|\r/), sample = lines.filter(function (l) { return l.trim() && l.replace(/^\s+/, "").charAt(0) !== "#"; }).slice(0, 25);
+    var delim = "\t", best = -1;
+    ["\t", ",", ";", "|"].forEach(function (d) {
+      var counts = sample.map(function (l) { return l.split(d).length - 1; }), min = Math.min.apply(null, counts.concat([1e9]));
+      var score = counts.length ? (min > 0 ? 1000 + min : d3sum(counts) / counts.length) : 0;
+      if (score > best) { best = score; delim = d; }
+    });
+    var grid = [], rowNo = [], row = [], cell = "", q = false, line = 1, start = 1, i = 0, n = text.length;
+    function endRow() { row.push(cell); cell = ""; if (row.some(function (c) { return String(c).trim() !== ""; })) { grid.push(row); rowNo.push(start); } row = []; }
+    while (i < n) {
+      var ch = text.charAt(i);
+      if (q) {
+        if (ch === '"') { if (text.charAt(i + 1) === '"') { cell += '"'; i += 2; continue; } q = false; i++; continue; }
+        if (ch === "\n") line++;
+        cell += ch; i++; continue;
+      }
+      if (ch === '"' && cell === "") { q = true; i++; continue; }
+      if (ch === delim) { row.push(cell); cell = ""; i++; continue; }
+      if (ch === "\r" || ch === "\n") { endRow(); if (ch === "\r" && text.charAt(i + 1) === "\n") i++; i++; line++; start = line; continue; }
+      cell += ch; i++;
+    }
+    if (cell !== "" || row.length) endRow();
+    return { grid: grid, rowNo: rowNo, delim: delim };
+  }
+  function d3sum(a) { var s = 0; a.forEach(function (x) { s += x; }); return s; }
+  function fpIsComment(row) {
+    if (!row) return true;
+    for (var i = 0; i < row.length; i++) {
+      var v = fpStr(row[i]); if (!v) continue;
+      return v.charAt(0) === "#" && !/^#\s*(OTU|ASV|Feature)[ _]?ID\b/i.test(v);
+    }
+    return true;
+  }
+  function fpRowBlank(row) { return !row || !row.some(function (c) { return fpStr(c) !== ""; }); }
+
+  var FP_SEQ = 0;
+  function fpRead(file) {
+    var A = { id: "f" + (++FP_SEQ), file: file, name: file.name || "file", size: file.size || 0, ext: (String(file.name || "").split(".").pop() || "").toLowerCase(),
+      sheets: [], si: 0, hdr: 0, kind: "unknown", kindUser: false, roles: {}, rolesUser: {}, remember: {}, ren: {}, drop: {}, edits: {}, issues: [], err: "", limit: 100 };
+    var isBook = /^(xlsx|xlsm|xls|ods)$/.test(A.ext), isHtml = /^html?$/.test(A.ext);
+    return fpReadAsync(file, isBook ? "buf" : "text").then(function (data) {
+      if (isBook) {
+        if (!window.XLSX) throw new Error("Excel support (SheetJS) did not load on this page");
+        A.fmt = "xlsx";
+        A.wb = XLSX.read(new Uint8Array(data), { type: "array", cellDates: true });
+        A.wb.SheetNames.forEach(function (sn) {
+          var ws = A.wb.Sheets[sn], r0 = 0;
+          try { if (ws["!ref"]) r0 = XLSX.utils.decode_range(ws["!ref"]).s.r; } catch (e) { r0 = 0; }
+          var grid = XLSX.utils.sheet_to_json(ws, { header: 1, defval: null, raw: true, blankrows: true });
+          var rowNo = grid.map(function (r, i) { return r0 + i + 1; });
+          // drop trailing blank rows
+          while (grid.length && fpRowBlank(grid[grid.length - 1])) { grid.pop(); rowNo.pop(); }
+          A.sheets.push({ name: sn, grid: grid, rowNo: rowNo });
+        });
+      } else if (isHtml) {
+        A.fmt = "html"; A.text = String(data);
+      } else {
+        A.fmt = "text"; A.text = String(data);
+        var p = fpParseText(A.text);
+        A.sheets.push({ name: "", grid: p.grid, rowNo: p.rowNo, delim: p.delim });
+      }
+      fpInit(A);
+      return A;
+    }).catch(function (e) { A.err = e.message || String(e); A.kind = "skip"; A.fmt = A.fmt || "?"; A.issues = [{ sev: "error", text: "Couldn’t read this file: " + esc(A.err) }]; return A; });
+  }
+  function fpSheet(A) { return A.sheets[A.si] || { grid: [], rowNo: [] }; }
+  function fpNatural(A) { var g = fpSheet(A).grid; for (var i = 0; i < g.length; i++) if (!fpIsComment(g[i]) && !fpRowBlank(g[i])) return i; return 0; }
+  // header row: the row (of the first 40) that looks most like column names
+  function fpAutoHeader(A) {
+    var g = fpSheet(A).grid, K = fpKnown(), best = -1, bi = fpNatural(A);
+    for (var i = 0; i < Math.min(40, g.length); i++) {
+      var r = g[i]; if (fpIsComment(r) || fpRowBlank(r)) continue;
+      var known = 0, str = 0, num = 0, filled = 0;
+      r.forEach(function (c) {
+        var s = fpStr(c); if (!s) return; filled++;
+        if (typeof c === "number" || /^-?\d+(\.\d+)?$/.test(s) || c instanceof Date) num++; else { str++; if (K[fpN(s)]) known++; }
+      });
+      if (filled < 2) continue;
+      var sc = known * 4 + str - num * 2;
+      if (sc > best + 0.5) { best = sc; bi = i; }
+    }
+    return bi;
+  }
+  function fpPickSheet(A, kind) {
+    var want = { faire_sample: /^samplemetadata$/i, faire_run: /^experimentrunmetadata$/i, faire_project: /^projectmetadata$/i, asv_wb: /^aggregated$/i }[kind];
+    var idx = -1;
+    if (want) A.sheets.forEach(function (s, i) { if (idx < 0 && want.test(s.name) && s.grid.length > 1) idx = i; });
+    if (idx < 0) A.sheets.forEach(function (s, i) { if (idx < 0 && s.grid.filter(function (r) { return !fpRowBlank(r); }).length > 1) idx = i; });
+    return Math.max(0, idx);
+  }
+  function fpInit(A) {
+    if (A.fmt === "xlsx") {
+      var lower = A.sheets.map(function (s) { return s.name.toLowerCase(); });
+      A.si = lower.indexOf("samplemetadata") >= 0 ? lower.indexOf("samplemetadata") : (lower.indexOf("aggregated") >= 0 && lower.indexOf("metadata") >= 0 ? lower.indexOf("aggregated") : fpPickSheet(A));
+    }
+    if (A.fmt !== "html") A.hdr = fpAutoHeader(A);
+    fpDetect(A);
+    if (!A.kindUser) A.kind = A.kindAuto;
+  }
+
+  // ---- header names (after renames) + role resolution ------------------------
+  function fpRawHeader(A) { return (fpSheet(A).grid[A.hdr] || []).map(fpStr); }
+  function fpWidth(A) { var w = 0; fpSheet(A).grid.forEach(function (r) { if (r && r.length > w) w = r.length; }); return w; }
+  function fpNames(A) {
+    var raw = fpRawHeader(A), w = Math.max(raw.length, fpWidth(A)), out = [];
+    for (var c = 0; c < w; c++) out.push(A.ren[c] != null ? A.ren[c] : (raw[c] || ""));
+    return out;
+  }
+  function fpRoles(A) {
+    var K = FP_KINDS[A.kind] || {}, names = fpNames(A).map(fpN), out = {}, used = {};
+    (K.roles || []).forEach(function (f) {
+      if (A.roles[f] != null) { out[f] = A.roles[f]; if (A.roles[f] >= 0) used[A.roles[f]] = f; }
+    });
+    (K.roles || []).forEach(function (f) {
+      if (A.roles[f] != null) return;
+      var R = fpRule(f), hit = -1;
+      names.forEach(function (n, c) { if (hit < 0 && !used[c] && !A.drop[c] && n && R.accept.indexOf(n) >= 0) hit = c; });
+      if (hit < 0) names.forEach(function (n, c) { if (hit < 0 && !used[c] && !A.drop[c] && n && R.alias.indexOf(n) >= 0) hit = c; });
+      if (f === "depth" && (out.minimumDepthInMeters >= 0 || out.maximumDepthInMeters >= 0)) hit = -1;   // min/max win
+      if (f === "samp_number" && hit >= 0 && out.samp_name === hit) hit = -1;
+      out[f] = hit; if (hit >= 0) used[hit] = f;
+    });
+    // ODE / QIIME feature tables: the first column is the feature id even when unnamed
+    if ((A.kind === "ode_table" || A.kind === "ode_taxa") && out.featureid < 0 && A.roles.featureid == null) out.featureid = 0;
+    return out;
+  }
+  // final column names: roles rename to the canonical name unless the column
+  // already carries a name the report reads for that field
+  function fpFinalNames(A, roles) {
+    roles = roles || fpRoles(A);
+    var names = fpNames(A);
+    Object.keys(roles).forEach(function (f) {
+      var c = roles[f]; if (c < 0 || FP_FIELDS[f].special) return;
+      names[c] = fpCanonFor(f, names[c]);
+    });
+    return names;
+  }
+  // the exact name the report reads for field f, given the column's current name
+  function fpCanonFor(f, name) {
+    var acc = FP_FIELDS[f].accept;
+    if (acc.indexOf(name) >= 0) return name;                       // already exact
+    for (var i = 0; i < acc.length; i++) if (fpN(acc[i]) === fpN(name)) return acc[i];   // case / punctuation only
+    return f;
+  }
+
+  // ---- kind detection ----------------------------------------------------------
+  function fpDetect(A) {
+    var why = [], kind = "unknown", name = A.name, low = name.toLowerCase();
+    if (A.fmt === "html") {
+      var head = String(A.text).slice(0, 20000);
+      if (/<title>\s*Wilderlab eDNA (Sample|Batch) Report/i.test(head) || /id="taxon-results"/.test(A.text)) { kind = "wl_public"; why.push("HTML titled “Wilderlab eDNA … Report”"); }
+      else why.push("an HTML page that isn’t a Wilderlab public report");
+      A.kindAuto = kind; A.why = why.join("; "); return;
+    }
+    if (A.fmt === "text") {
+      var t = A.text, first = t.split(/\r?\n/).slice(0, 40);
+      if (/\.(report|kreport|k2report|breport)$/i.test(name) || /kraken2?\.report/i.test(name) || looksLikeKraken2(t)) {
+        A.kindAuto = "k2"; A.why = /\.(report|kreport|k2report)$/i.test(name) && !looksLikeKraken2(t) ? "file name ends in ." + A.ext + " (content doesn’t look like a report)" : "6 tab-separated columns with rank codes (U, R, D, K, P, C, O, F, G, S) and NCBI taxids"; return;
+      }
+      if (first.filter(function (l) { return /^[CU]\t[^\t]+\t\d+\t\d+(\|\d+)?\t/.test(l); }).length >= 2) { A.kindAuto = "unknown"; A.k2out = true; A.why = "lines start with C/U + read id + taxid — a Kraken2 per-read output file, not a report"; return; }
+      if (/^﻿?"?Scientific name"?\s*[,\t]/i.test(t.slice(0, 300)) && /sequence count|_taxon_results/i.test(t.slice(0, 300) + name)) { A.kindAuto = "wl_public"; A.why = "Wilderlab public taxon CSV (Scientific name … Sequence count)"; return; }
+    }
+    var lowerSheets = A.sheets.map(function (s) { return s.name.toLowerCase(); });
+    if (A.fmt === "xlsx" && lowerSheets.indexOf("aggregated") >= 0 && lowerSheets.indexOf("metadata") >= 0) { A.kindAuto = "asv_wb"; A.why = "workbook with “metadata” and “aggregated” sheets"; return; }
+    var names = fpNames(A), H = names.map(fpN), has = function (k) { return H.indexOf(k) >= 0; };
+    var sheet = fpSheet(A).name || "";
+    // Bracken
+    if (has("name") && has("taxonomyid") && has("taxonomylvl") && (has("newestreads") || has("krakenassignedreads"))) { kind = "bracken"; why.push("Bracken columns (name, taxonomy_id, taxonomy_lvl, new_est_reads)"); }
+    // Wilderlab API tables
+    else if (has("uid") && has("taxid") && has("count")) { kind = "wl_records"; why.push("UID + TaxID + Count columns"); }
+    else if (has("jobid") && has("uid") && (has("clientsampleid") || has("latitude") || has("collectiondate"))) { kind = "wl_samples"; why.push("JobID + UID + ClientSampleID / coordinates"); }
+    else if (has("jobid") && !has("uid") && (has("assaypanel") || has("jobreference") || has("submissiondate"))) { kind = "wl_jobs"; why.push("JobID with job details"); }
+    else if (has("taxid") && has("parenttaxid") && has("name")) { kind = "wl_taxa"; why.push("TaxID + ParentTaxID + Name"); }
+    else if (has("uid") && (has("sid") || has("clientsampleid") || has("collectiondate"))) { kind = "w02_samples"; why.push("UID with SID / ClientSampleID / CollectionDate"); }
+    // ASV / feature tables
+    else if (["featureid", "otuid", "asvid"].indexOf(H[0]) >= 0 || (H[0] === "" && fpLooksHexIds(A))) {
+      if (has("taxonomy") || has("species") || has("dnasequence")) { kind = "ode_taxa"; why.push("first column = feature id, with taxonomy / sequence columns"); }
+      else { kind = "ode_table"; why.push("first column = feature id, other columns = libraries (" + Math.max(0, names.length - 1) + ")"); }
+    }
+    // FAIRe
+    else if (has("libid") && has("sampname")) { kind = "faire_run"; why.push("lib_id + samp_name"); }
+    else if (has("termname")) { kind = "faire_project"; why.push("term_name column"); }
+    else {
+      var st = fpFaireScore(A, names);
+      if (/^samplemetadata$/i.test(sheet) || /samplemetadata/i.test(low) || st.comments || (st.id && (st.n >= 3 || st.geo))) {
+        kind = "faire_sample";
+        if (/^samplemetadata$/i.test(sheet)) why.push("sheet “" + sheet + "”");
+        else if (/samplemetadata/i.test(low)) why.push("file name contains “sampleMetadata”");
+        if (st.comments) why.push("FAIRe “# requirement_level_code” rows");
+        why.push(st.n + " FAIRe sample term" + (st.n === 1 ? "" : "s") + (st.id ? " incl. a sample ID" : "") + (st.geo ? " and coordinates" : ""));
+      } else if (st.id || st.station || st.date) {
+        kind = "custom_meta";
+        why.push("a table with " + [st.id ? "a sample ID" : "", st.station ? "a station" : "", st.date ? "a date" : ""].filter(Boolean).join(" / ") + " column but few FAIRe terms (" + st.n + ")");
+      } else why.push("no known columns on the header row (row " + fpRowLabel(A, A.hdr) + ")");
+    }
+    if (A.fmt === "xlsx" && kind !== "asv_wb" && A.sheets.length > 1 && why.join(" ").indexOf("“" + sheet + "”") < 0) why.push("sheet “" + sheet + "”");
+    A.kindAuto = kind; A.why = why.join("; ");
+  }
+  function fpLooksHexIds(A) { var g = fpSheet(A).grid, r = g[A.hdr + 1]; return !!(r && /^[0-9a-f]{20,}$/i.test(fpStr(r[0]))); }
+  function fpFaireScore(A, names) {
+    var terms = {}; FP_TERMS.sample.forEach(function (t) { terms[fpN(t)] = 1; });
+    var n = 0; names.forEach(function (x) { if (terms[fpN(x)]) n++; });
+    var g = fpSheet(A).grid, comments = false;
+    for (var i = 0; i < Math.min(A.hdr, 10); i++) if (fpIsComment(g[i]) && /requirement_level_code|#\s*section/i.test((g[i] || []).map(fpStr).join(" "))) comments = true;
+    var R = function (f) { var r = fpRule(f); return names.some(function (x) { var k = fpN(x); return k && (r.accept.indexOf(k) >= 0 || r.alias.indexOf(k) >= 0); }); };
+    return { n: n, comments: comments, id: R("samp_name") || R("samp_number"), geo: R("decimalLatitude") && R("decimalLongitude"), station: R("station_id"), date: R("eventDate") };
+  }
+  function fpRowLabel(A, i) { var rn = fpSheet(A).rowNo; return rn[i] != null ? rn[i] : i + 1; }
+
+  // ---- the table as it will be imported ---------------------------------------
+  // { names, cols (grid col per output col), rows (values), src (grid row per output row), comments }
+  function fpTable(A) {
+    var g = fpSheet(A).grid, roles = fpRoles(A), names = fpFinalNames(A, roles), W = names.length;
+    var colHasData = [];
+    for (var c = 0; c < W; c++) colHasData[c] = false;
+    var data = [], src = [], comments = [];
+    for (var r = 0; r < g.length; r++) {
+      if (r === A.hdr) continue;
+      if (r < A.hdr) { if (fpIsComment(g[r])) comments.push(r); continue; }
+      if (fpIsComment(g[r]) || fpRowBlank(g[r])) continue;
+      var row = [];
+      for (c = 0; c < W; c++) {
+        var key = r + "," + c, v = A.edits[key] != null ? A.edits[key] : (g[r] || [])[c];
+        if (fpStr(v) !== "") colHasData[c] = true;
+        row.push(v == null ? "" : v);
+      }
+      data.push(row); src.push(r);
+    }
+    var cols = [];
+    for (c = 0; c < W; c++) {
+      if (A.drop[c]) continue;
+      if (!names[c] && !colHasData[c]) continue;            // unnamed + empty → left out
+      cols.push(c);
+    }
+    // feature tables: the id column first
+    if ((A.kind === "ode_table" || A.kind === "ode_taxa") && roles.featureid > 0 && cols.indexOf(roles.featureid) > 0) { cols.splice(cols.indexOf(roles.featureid), 1); cols.unshift(roles.featureid); }
+    var outNames = cols.map(function (c2) { return names[c2]; });
+    var rows = data.map(function (row) { return cols.map(function (c2) { return row[c2]; }); });
+    // a single "depth" column fills min & max depth
+    if (roles.depth >= 0 && !(roles.minimumDepthInMeters >= 0) && !(roles.maximumDepthInMeters >= 0)) {
+      var di = cols.indexOf(roles.depth);
+      if (di >= 0) { outNames.push("minimumDepthInMeters", "maximumDepthInMeters"); rows.forEach(function (row) { row.push(row[di], row[di]); }); }
+    }
+    return { names: outNames, cols: cols, rows: rows, src: src, comments: comments, roles: roles };
+  }
+
+  // ---- value parsers -----------------------------------------------------------
+  function fpNum(v) {
+    if (typeof v === "number") return isFinite(v) ? v : NaN;
+    var s = fpStr(v); if (!s) return NaN;
+    if (/^[-+]?\d+,\d+$/.test(s)) s = s.replace(",", ".");
+    return /^[-+]?(\d+\.?\d*|\.\d+)([eE][-+]?\d+)?$/.test(s) ? +s : NaN;
+  }
+  // 38°20'7.4"N · 38 20.123 N · N38 20 07 · 74°43.4'W → signed decimal degrees (NaN if not DMS)
+  function fpDms(v) {
+    var s = fpStr(v); if (!s || isFinite(fpNum(s))) return NaN;
+    var hemi = (s.match(/[NSEW]/i) || [""])[0].toUpperCase();
+    var nums = s.replace(/[NSEW]/gi, " ").match(/-?\d+(\.\d+)?/g);
+    if (!nums || nums.length < 1 || nums.length > 3) return NaN;
+    if (!/[°'"′″:\s]|[NSEW]/i.test(s)) return NaN;
+    var d = Math.abs(+nums[0]) + (nums[1] ? +nums[1] / 60 : 0) + (nums[2] ? +nums[2] / 3600 : 0);
+    if ((nums[1] && +nums[1] >= 60) || (nums[2] && +nums[2] >= 60)) return NaN;
+    var neg = /^-/.test(nums[0]) || hemi === "S" || hemi === "W";
+    return +(neg ? -d : d).toFixed(6);
+  }
+  function fpDateOk(v) {
+    if (v instanceof Date) return !isNaN(v.getTime());
+    var s = fpStr(v); if (!s) return false;
+    return /^\d{4}-\d{1,2}-\d{1,2}([ T]\d{1,2}:\d{2}(:\d{2})?(\.\d+)?(Z|[+-]\d{2}:?\d{2})?)?$/.test(s) || /^\d{4}\/\d{1,2}\/\d{1,2}$/.test(s) ||
+      /^\d{1,2}\/\d{1,2}\/(\d{2}|\d{4})$/.test(s) || /^\d{4}-\d{2}$/.test(s) || /^\d{4}$/.test(s) || /^\d{4}-\d{2}-\d{2}\/\d{4}-\d{2}-\d{2}$/.test(s);
+  }
+  function fpSerialDate(v) {
+    var n = fpNum(v); if (!isFinite(n) || n < 20000 || n > 80000) return "";
+    var d = new Date(Math.round((n - 25569) * 864e5));
+    return d.getUTCFullYear() + "-" + ("0" + (d.getUTCMonth() + 1)).slice(-2) + "-" + ("0" + d.getUTCDate()).slice(-2);
+  }
+  // optimal-string-alignment distance, capped
+  function fpDist(a, b, cap) {
+    if (Math.abs(a.length - b.length) > cap) return cap + 1;
+    var d = [], i, j;
+    for (i = 0; i <= a.length; i++) { d[i] = [i]; }
+    for (j = 0; j <= b.length; j++) d[0][j] = j;
+    for (i = 1; i <= a.length; i++) {
+      var rowMin = 1e9;
+      for (j = 1; j <= b.length; j++) {
+        var cost = a.charAt(i - 1) === b.charAt(j - 1) ? 0 : 1;
+        d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + cost);
+        if (i > 1 && j > 1 && a.charAt(i - 1) === b.charAt(j - 2) && a.charAt(i - 2) === b.charAt(j - 1)) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
+        if (d[i][j] < rowMin) rowMin = d[i][j];
+      }
+      if (rowMin > cap) return cap + 1;
+    }
+    return d[a.length][b.length];
+  }
+  function fpTermList(kind) {
+    if (kind === "faire_sample") return FP_TERMS.sample;
+    if (kind === "faire_run") return FP_TERMS.run;
+    return null;
+  }
+  // closest FAIRe term for a header that isn't one
+  function fpSuggest(name, list) {
+    var n = String(name).trim(), low = n.toLowerCase(), key = fpN(n);
+    if (!key) return null;
+    for (var i = 0; i < list.length; i++) if (list[i] === n) return null;
+    for (i = 0; i < list.length; i++) if (fpN(list[i]) === key) return { term: list[i], why: "case / punctuation" };
+    var best = null, bd = 99, cap = Math.max(1, Math.min(3, Math.floor(key.length / 5)));
+    list.forEach(function (t) { var dd = fpDist(low.replace(/[\s-]+/g, "_"), t.toLowerCase(), cap); if (dd < bd) { bd = dd; best = t; } });
+    if (best && bd <= cap && key.length >= 4) return { term: best, why: "spelling" };
+    return null;
+  }
+  // every key used to match loaded samples
+  var FP_LOADED = null;
+  function fpLoadedKeys() {
+    if (FP_LOADED) return FP_LOADED;
+    var k = {}, n = 0;
+    (MBON.runs || []).forEach(function (r) { (r.samples || []).forEach(function (s) { n++; mbonSampleKeys(s).forEach(function (x) { k[x] = 1; }); }); });
+    Object.keys(MBON.stationMeta || {}).forEach(function (num) { k[mbonSampleKey(num)] = 1; var m = MBON.stationMeta[num]; if (m && m.samp_name) k[mbonSampleKey(m.samp_name)] = 1; });
+    FP_LOADED = { keys: k, n: n };
+    return FP_LOADED;
+  }
+  function fpLoadedLonSign() {
+    var neg = 0, all = 0;
+    (MBON.runs || []).forEach(function (r) { (r.samples || []).forEach(function (s) { var v = +s.lon; if (isFinite(v) && s.lon !== null && s.lon !== "") { all++; if (v < 0) neg++; } }); });
+    return all >= 5 ? neg / all : null;
+  }
+
+  // ---- checks ------------------------------------------------------------------
+  // A.issues = [{ sev: error|warn|info|ok, text (html), fix?: { label, fn } }], A.marks = { gridCol: {...} }
+  function fpCheck(A) {
+    var out = [], marks = {};
+    var add = function (sev, text, fix, fix2) { out.push({ sev: sev, text: text, fix: fix || null, fix2: fix2 || null }); };
+    A.marks = marks;
+    if (A.err) { A.issues = [{ sev: "error", text: "Couldn’t read this file: " + esc(A.err) }]; return; }
+    if (A.kind === "skip") { A.issues = [{ sev: "info", text: "This file will not be imported." }]; return; }
+    if (A.k2out && A.kind !== "k2") add("error", "This is Kraken2’s <b>per-read output</b> (one line per read), not a report. Run Kraken2 with <code>--report file.k2report</code> and drop that report here.");
+    if (A.kind === "k2" || A.kind === "bracken") { fpCheckK2(A, add); A.issues = out; return; }
+    if (A.kind === "wl_public") { add("info", "A Wilderlab public report: its taxa and sample details are read as they are."); A.issues = out; return; }
+    var g = fpSheet(A).grid;
+    if (!g.length) { add("error", "The " + (A.fmt === "xlsx" ? "sheet" : "file") + " is empty."); A.issues = out; return; }
+    var T = fpTable(A), roles = T.roles, names = fpNames(A), finalNames = fpFinalNames(A, roles), nat = fpNatural(A);
+    // header row
+    if (A.hdr > nat) add("info", "Column names found on <b>row " + fpRowLabel(A, A.hdr) + "</b> — " + (fpRowLabel(A, A.hdr) - 1 > 1 ? "rows 1–" + (fpRowLabel(A, A.hdr) - 1) : "row 1") + " above it are left out. Click another row number in the grid to change it.");
+    else if (T.comments.length) add("ok", T.comments.length + " FAIRe comment row(s) (# requirement_level_code / # section) above the column names are skipped.");
+    var hdrRow = g[A.hdr] || [], numHdr = hdrRow.filter(function (c) { return typeof c === "number" || isFinite(fpNum(c)); }).length;
+    if (numHdr > Math.max(2, hdrRow.length / 2) && !{ asv_wb: 1, ode_table: 1 }[A.kind]) add("warn", "The header row is mostly numbers — it may be data. Click the row that holds the column names.");
+    if (!T.rows.length) add("error", "No data rows under the header row.");
+    // blank / duplicate names
+    var blanks = [], seen = {}, dups = [];
+    names.forEach(function (n, c) {
+      if (A.drop[c]) return;
+      var hasData = T.cols.indexOf(c) >= 0;
+      if (!n && hasData) blanks.push(c);
+      var k = String(finalNames[c] || "").toLowerCase(); if (!k) return;
+      if (seen[k] != null) dups.push(c); else seen[k] = c;
+    });
+    if (blanks.length) add("warn", blanks.length + " column(s) with data but no name (" + blanks.map(fpColLetter).join(", ") + ").",
+      { label: "Name them", fn: function () { blanks.forEach(function (c) { A.ren[c] = "column_" + fpColLetter(c); }); } },
+      { label: "Leave them out", fn: function () { blanks.forEach(function (c) { A.drop[c] = 1; }); } });
+    if (dups.length) add("warn", "Duplicate column name(s): " + dups.map(function (c) { return "<code>" + esc(finalNames[c]) + "</code>"; }).join(", ") + " — only one of each would survive.",
+      { label: "Add suffixes", fn: function () { dups.forEach(function (c, i) { A.ren[c] = finalNames[c] + "_" + (i + 2); }); } });
+    // FAIRe spelling
+    var list = fpTermList(A.kind);
+    if (list) {
+      var sugg = [], other = [], roleCols = {};
+      Object.keys(roles).forEach(function (f) { if (roles[f] >= 0) roleCols[roles[f]] = f; });
+      names.forEach(function (n, c) {
+        if (!n || A.drop[c] || roleCols[c] != null && finalNames[c] !== n) return;
+        var s = fpSuggest(n, list);
+        if (s) { sugg.push({ c: c, from: n, to: s.term, why: s.why }); marks[c] = marks[c] || {}; marks[c].spell = s.term; }
+        else if (!list.some(function (t) { return t === n; })) other.push(n);
+      });
+      if (sugg.length) {
+        add("warn", sugg.length + " column name(s) look like misspelt FAIRe terms: " + sugg.slice(0, 8).map(function (s) { return "<code>" + esc(s.from) + "</code> → <code>" + esc(s.to) + "</code>"; }).join(", ") + (sugg.length > 8 ? " …" : "") +
+          ". The report reads exact names, so these columns would be ignored as " + (A.kind === "faire_sample" ? "sample metadata fields" : "terms") + ".",
+          { label: sugg.length > 1 ? "Fix all " + sugg.length : "Fix", fn: function () { sugg.forEach(function (s) { A.ren[s.c] = s.to; }); } });
+      }
+      if (other.length) add("info", other.length + " column(s) aren’t FAIRe terms and are kept as extra metadata: " + other.slice(0, 10).map(function (x) { return "<code>" + esc(x) + "</code>"; }).join(", ") + (other.length > 10 ? " …" : "") + ".");
+      // FAIRe mandatory terms
+      if (A.kind === "faire_sample") {
+        var have = {}; finalNames.forEach(function (n) { have[fpN(n)] = 1; });
+        var missM = Object.keys(FP_TERMS.levels).filter(function (t) { return FP_TERMS.levels[t] === "M" && FP_TERMS.sample.indexOf(t) >= 0 && !have[fpN(t)] && ["assay_name_old", "short_name", "assay_name"].indexOf(t) < 0; });
+        if (missM.length) add("info", "FAIRe mandatory term(s) not in this file: " + missM.map(function (t) { return "<code>" + esc(t) + "</code>"; }).join(", ") + ". Not needed by the report, but needed for a FAIRe-complete submission.");
+      }
+    }
+    // key columns
+    var K = FP_KINDS[A.kind] || {};
+    if (K.roles) {
+      var idOk = !("samp_name" in roles) || roles.samp_name >= 0 || roles.samp_number >= 0;
+      if (!idOk) add("error", "No sample ID column (samp_name / samp_number). Pick one under <b>Key columns</b> — rows are matched to samples by it.");
+      K.roles.forEach(function (f) {
+        var req = FP_ROLE_REQ[f];
+        if (roles[f] < 0 && req === "req") add("error", "Required column <code>" + esc(f) + "</code> (" + esc(FP_FIELDS[f].label) + ") is missing — pick it under <b>Key columns</b>.");
+      });
+      if (("decimalLatitude" in roles) && (roles.decimalLatitude < 0 || roles.decimalLongitude < 0)) add("warn", "No " + (roles.decimalLatitude < 0 && roles.decimalLongitude < 0 ? "latitude / longitude" : roles.decimalLatitude < 0 ? "latitude" : "longitude") + " column — these samples keep the coordinates they already have (or can’t be put on the map).");
+      Object.keys(roles).forEach(function (f) {
+        var c = roles[f]; if (c < 0 || FP_FIELDS[f].special) return;
+        if (fpCanonFor(f, names[c]) !== names[c]) { marks[c] = marks[c] || {}; marks[c].role = fpCanonFor(f, names[c]); }
+      });
+      var renamed = Object.keys(roles).filter(function (f) { var c = roles[f]; return c >= 0 && !FP_FIELDS[f].special && fpCanonFor(f, names[c]) !== names[c]; });
+      if (renamed.length) add("ok", "Read as standard columns: " + renamed.map(function (f) { return "<code>" + esc(names[roles[f]]) + "</code> → <code>" + esc(fpCanonFor(f, names[roles[f]])) + "</code>"; }).join(", ") + ".");
+      if (roles.depth >= 0 && !(roles.minimumDepthInMeters >= 0) && !(roles.maximumDepthInMeters >= 0)) add("ok", "<code>" + esc(names[roles.depth]) + "</code> fills both <code>minimumDepthInMeters</code> and <code>maximumDepthInMeters</code>.");
+    }
+    if (A.kind === "asv_wb") fpCheckWorkbook(A, add);
+    fpCheckValues(A, T, add);
+    // pairs (files that only work together)
+    var need = FP_PAIRS[A.kind];
+    if (need) {
+      var inBatch = FP.files.some(function (B) { return B !== A && need.indexOf(B.kind) >= 0; });
+      if (!inBatch) add("info", "Works together with " + need.map(function (k) { return "a <b>" + esc(FP_KINDS[k].label) + "</b>"; }).join(" or ") + " — not in this batch, so it will wait until you add it.");
+    }
+    if (A.kind === "custom_meta") add("info", "Next, the Metadata &amp; Plots import opens: choose how rows match samples (sample ID, station, date or station + date) and which columns to add.");
+    if (A.kind === "unknown" && !A.k2out) add("error", "Not recognised. Pick what this file is under <b>Import as</b>, fix the header row, or skip it.");
+    if (A.fmt === "xlsx" && A.kind !== "asv_wb" && A.sheets.length > 1) add("info", "Only the sheet <b>" + esc(fpSheet(A).name) + "</b> is imported (" + A.sheets.length + " sheets in the workbook).");
+    if (!out.some(function (x) { return x.sev === "error" || x.sev === "warn"; })) out.unshift({ sev: "ok", text: "Ready to import." });
+    var ord = { error: 0, warn: 1, info: 2, ok: 3 };
+    out.sort(function (a, b) { return ord[a.sev] - ord[b.sev]; });
+    A.issues = out; A.table = T;
+  }
+  function fpColLetter(c) { var s = ""; c++; while (c > 0) { var m = (c - 1) % 26; s = String.fromCharCode(65 + m) + s; c = Math.floor((c - 1) / 26); } return s; }
+  function fpCheckValues(A, T, add) {
+    var roles = T.roles, col = function (f) { return roles[f] >= 0 ? T.cols.indexOf(roles[f]) : -1; };
+    var setEdit = function (i, j, v) { A.edits[T.src[i] + "," + T.cols[j]] = v; };
+    // IDs
+    var idF = A.kind === "faire_run" ? (roles.lib_id >= 0 ? "lib_id" : null) : roles.samp_number >= 0 ? "samp_number" : roles.samp_name >= 0 ? "samp_name" : roles.UID >= 0 ? "UID" : null;
+    if (idF) {
+      var j = col(idF), empty = 0, cnt = {}, dup = [];
+      T.rows.forEach(function (r) { var v = fpStr(r[j]); if (fpBlankVal(v)) { empty++; return; } cnt[v] = (cnt[v] || 0) + 1; if (cnt[v] === 2) dup.push(v); });
+      if (empty) add("warn", empty + " row(s) have no " + esc(idF) + " — they’ll be skipped.");
+      if (dup.length) add("warn", dup.length + " duplicate " + esc(idF) + " value(s): " + dup.slice(0, 6).map(function (d) { return "<code>" + esc(d) + "</code>"; }).join(", ") + (dup.length > 6 ? " …" : "") + " — the last row wins.");
+      // matches with what is loaded
+      if (A.kind === "faire_sample" || A.kind === "faire_run") {
+        var L = fpLoadedKeys(), idCols = ["samp_number", "samp_name"].map(col).filter(function (x) { return x >= 0; }), hit = 0, idset = {};
+        T.rows.forEach(function (r) { var k0 = idCols.map(function (x) { return fpStr(r[x]); }).join("|"); if (idset[k0]) return; idset[k0] = 1; if (idCols.some(function (x) { return L.keys[mbonSampleKey(r[x])]; })) hit++; });
+        var ids = Object.keys(idset);
+        if (!L.n) add("info", "No samples are loaded yet — these records are kept and applied when matching data arrives.");
+        else if (hit) add("ok", "<b>" + hit + "</b> of " + ids.length + " sample(s) match samples already loaded" + (A.kind === "faire_sample" ? " (their metadata will be replaced)" : "") + ".");
+        else add("warn", "None of the " + ids.length + " sample ID(s) match the " + L.n + " loaded samples — check the ID column (e.g. samp_name vs samp_number), or this file belongs to another project.");
+      }
+    }
+    // coordinates
+    var la = col("decimalLatitude") >= 0 ? col("decimalLatitude") : col("Latitude"), lo = col("decimalLongitude") >= 0 ? col("decimalLongitude") : col("Longitude");
+    var latF = col("decimalLatitude") >= 0 ? "decimalLatitude" : "Latitude", lonF = col("decimalLongitude") >= 0 ? "decimalLongitude" : "Longitude";
+    if (la >= 0 || lo >= 0) {
+      var stat = function (j2) {
+        var o = { n: 0, num: 0, dms: [], bad: [], vals: [] };
+        if (j2 < 0) return o;
+        T.rows.forEach(function (r, i) { var v = r[j2]; if (fpBlankVal(v)) return; o.n++; var x = fpNum(v); if (isFinite(x)) { o.num++; o.vals.push(x); } else if (isFinite(fpDms(v))) o.dms.push(i); else o.bad.push(fpStr(v)); });
+        return o;
+      };
+      var sa = stat(la), so = stat(lo);
+      [[sa, la, latF], [so, lo, lonF]].forEach(function (z) {
+        var s = z[0], j3 = z[1];
+        if (s.dms.length) add("warn", s.dms.length + " " + esc(z[2]) + " value(s) are in degrees-minutes-seconds (e.g. <code>" + esc(fpStr(T.rows[s.dms[0]][j3])) + "</code>).",
+          { label: "Convert to decimal", fn: function () { s.dms.forEach(function (i) { setEdit(i, j3, String(fpDms(T.rows[i][j3]))); }); } });
+        if (s.bad.length) add("warn", s.bad.length + " " + esc(z[2]) + " value(s) aren’t numbers: " + s.bad.slice(0, 4).map(function (b) { return "<code>" + esc(b) + "</code>"; }).join(", ") + (s.bad.length > 4 ? " …" : "") + ".");
+      });
+      var latOut = sa.vals.filter(function (v) { return Math.abs(v) > 90; }).length, lonIn = so.vals.filter(function (v) { return Math.abs(v) <= 90; }).length;
+      if (la >= 0 && lo >= 0 && latOut && latOut >= sa.vals.length * 0.5 && lonIn >= so.vals.length * 0.8)
+        add("warn", "Latitude and longitude look swapped (" + latOut + " latitude value(s) beyond ±90°).",
+          { label: "Swap them", fn: function () { var a = roles[latF], b = roles[lonF]; A.roles[latF] = b; A.roles[lonF] = a; A.rolesUser[latF] = A.rolesUser[lonF] = true; } });
+      else {
+        if (latOut) add("warn", latOut + " latitude value(s) outside −90…90°.");
+        var lonOut = so.vals.filter(function (v) { return Math.abs(v) > 180; }).length;
+        if (lonOut) add("warn", lonOut + " longitude value(s) outside −180…180°.");
+      }
+      [[sa, la, latF, "latitude"], [so, lo, lonF, "longitude"]].forEach(function (z) {
+        var s = z[0], j3 = z[1]; if (j3 < 0 || s.vals.length < 5) return;
+        var neg = s.vals.filter(function (v) { return v < 0; }).length, pos = s.vals.filter(function (v) { return v > 0; }).length, maj = neg >= pos ? -1 : 1, odd = Math.min(neg, pos);
+        if (!odd || odd > s.vals.length * 0.2) return;
+        var idx = []; T.rows.forEach(function (r, i) { var x = fpNum(r[j3]); if (isFinite(x) && x !== 0 && (x < 0 ? -1 : 1) !== maj) idx.push(i); });
+        add("warn", odd + " " + z[3] + " value(s) are " + (maj < 0 ? "positive" : "negative") + " while the other " + (s.vals.length - odd) + " are " + (maj < 0 ? "negative" : "positive") + " — a " + (maj < 0 ? "missing" : "stray") + " minus sign? (" +
+          idx.slice(0, 4).map(function (i) { return "row " + fpRowLabel(A, T.src[i]) + ": <code>" + esc(fpStr(T.rows[i][j3])) + "</code>"; }).join(", ") + ")",
+          { label: "Flip " + (odd === 1 ? "it" : "them"), fn: function () { idx.forEach(function (i) { setEdit(i, j3, String(-fpNum(T.rows[i][j3]))); }); } });
+      });
+      var negShare = fpLoadedLonSign();
+      if (lo >= 0 && negShare != null && negShare >= 0.8 && so.vals.length && so.vals.filter(function (v) { return v > 0; }).length >= so.vals.length * 0.8)
+        add("warn", "Longitudes here are east (positive) but " + Math.round(negShare * 100) + "% of the loaded samples are west (negative) — a missing minus sign?",
+          { label: "Make them negative", fn: function () { T.rows.forEach(function (r, i) { var x = fpNum(r[lo]); if (isFinite(x) && x > 0) setEdit(i, lo, String(-x)); }); } });
+      if (sa.num && so.num) add("ok", Math.min(sa.num, so.num) + " row(s) with coordinates.");
+    }
+    // dates
+    var dj = col("eventDate") >= 0 ? col("eventDate") : col("CollectionDate");
+    if (dj >= 0) {
+      var serial = [], bad = [];
+      T.rows.forEach(function (r, i) { var v = r[dj]; if (fpBlankVal(v)) return; if (fpDateOk(v)) return; if (fpSerialDate(v)) serial.push(i); else bad.push(fpStr(v)); });
+      if (serial.length) add("warn", serial.length + " date(s) are Excel serial numbers (e.g. <code>" + esc(fpStr(T.rows[serial[0]][dj])) + "</code>).",
+        { label: "Convert to dates", fn: function () { serial.forEach(function (i) { setEdit(i, dj, fpSerialDate(T.rows[i][dj])); }); } });
+      if (bad.length) add("warn", bad.length + " date(s) the report can’t read: " + bad.slice(0, 4).map(function (b) { return "<code>" + esc(b) + "</code>"; }).join(", ") + (bad.length > 4 ? " …" : "") + ". Use YYYY-MM-DD (or M/D/YYYY).");
+    }
+    // numbers in measurement columns
+    ["minimumDepthInMeters", "maximumDepthInMeters", "depth", "tot_depth_water_col", "temp", "salinity"].forEach(function (f) {
+      var j4 = col(f); if (j4 < 0) return;
+      var bad2 = []; T.rows.forEach(function (r) { var v = r[j4]; if (!fpBlankVal(v) && !isFinite(fpNum(v))) bad2.push(fpStr(v)); });
+      if (bad2.length) add("warn", bad2.length + " <code>" + esc(T.names[j4]) + "</code> value(s) aren’t numbers: " + bad2.slice(0, 4).map(function (b) { return "<code>" + esc(b) + "</code>"; }).join(", ") + (bad2.length > 4 ? " …" : "") + ".");
+    });
+    // FAIRe drop-down vocabularies
+    if (A.kind === "faire_sample" || A.kind === "faire_run") {
+      T.names.forEach(function (n, j5) {
+        var opts = FP_TERMS.vocab[n]; if (!opts) return;
+        var low = {}; opts.forEach(function (o) { low[o.toLowerCase()] = o; });
+        var off = {}, fixable = [];
+        T.rows.forEach(function (r, i) {
+          var v = fpStr(r[j5]); if (fpBlankVal(v) || /^other:/i.test(v) || opts.indexOf(v) >= 0) return;
+          if (low[v.toLowerCase()]) fixable.push(i); else off[v] = (off[v] || 0) + 1;
+        });
+        if (fixable.length) add("warn", fixable.length + " <code>" + esc(n) + "</code> value(s) differ from the FAIRe list only in capitalisation.",
+          { label: "Fix capitalisation", fn: function () { fixable.forEach(function (i) { setEdit(i, j5, low[fpStr(T.rows[i][j5]).toLowerCase()]); }); } });
+        var ks = Object.keys(off);
+        if (ks.length) add("info", "<code>" + esc(n) + "</code> has value(s) outside the FAIRe list (" + esc(opts.filter(function (o) { return o !== "other:"; }).join(" · ")) + "): " + ks.slice(0, 5).map(function (k) { return "<code>" + esc(k) + "</code> ×" + off[k]; }).join(", ") + ". FAIRe expects “other: …” for anything else.");
+      });
+    }
+  }
+  function fpCheckWorkbook(A, add) {
+    var T = fpTable(A), H = T.names.map(fpN), uids = T.names.filter(function (n) { return /^\d+(\.0)?$/.test(String(n).trim()); });
+    if (H.indexOf("scientificname") < 0) add("error", "The “" + esc(fpSheet(A).name) + "” sheet has no ScientificName column on the header row.");
+    if (!uids.length) add("warn", "No sample (UID) columns found on the header row of “" + esc(fpSheet(A).name) + "”.");
+    else {
+      // UID → ClientSampleID from the metadata sheet's sample table (as the importer does)
+      var meta0 = A.sheets.filter(function (s) { return /^metadata$/i.test(s.name); })[0], u2s = {};
+      if (meta0) {
+        var hi = -1; meta0.grid.forEach(function (r, i) { if (hi < 0) { var low = (r || []).map(fpN); if (low.indexOf("uid") >= 0 && low.indexOf("clientsampleid") >= 0) hi = i; } });
+        if (hi >= 0) {
+          var hr = meta0.grid[hi].map(fpN), ui = hr.indexOf("uid"), ci = hr.indexOf("clientsampleid");
+          meta0.grid.slice(hi + 1).forEach(function (r) { var u = normUid((r || [])[ui]); if (u) u2s[u] = fpStr(r[ci]); });
+        }
+      }
+      var L = fpLoadedKeys(), hit = uids.filter(function (u) { var k = normUid(u); return L.keys[mbonSampleKey(k)] || (u2s[k] && L.keys[mbonSampleKey(u2s[k])]); }).length;
+      var noMeta = uids.filter(function (u) { return !u2s[normUid(u)]; }).length;
+      add("ok", T.rows.length + " taxa × " + uids.length + " sample UID(s)" + (L.n ? " · " + hit + " match loaded samples (their reads will be replaced)" : "") + ".");
+      if (meta0 && noMeta && Object.keys(u2s).length) add("warn", noMeta + " UID column(s) aren’t in the metadata sheet’s sample table — they’ll have no sample name or coordinates.");
+    }
+    var meta = A.sheets.filter(function (s) { return /^metadata$/i.test(s.name); })[0];
+    if (meta) { var job = ""; meta.grid.slice(0, 12).forEach(function (r) { if (/^jobid:?$/i.test(fpStr((r || [])[0]))) job = fpStr(r[1]); }); if (job) add("info", "Wilderlab job " + esc(job) + " (metadata sheet)."); }
+  }
+  function fpCheckK2(A, add) {
+    if (A.kind === "bracken") {
+      var b = fpBracken(A);
+      if (!b.lines) add("error", "No species-level rows (taxonomy_lvl = S) with reads.");
+      else add("ok", b.lines + " species, " + fmt(b.reads) + " reads (new_est_reads) — converted to a Kraken2-style report.");
+      add("info", "Bracken tables carry no lineage, so every species is grouped as “Unknown” (Group filters and colours won’t separate them). Prefer Bracken’s <code>--out-report</code> (.breport) file if you have it.");
+      A.k2 = { species: b.species, rows: b.species.length };
+      return;
+    }
+    var sp = [], bad = 0, lines = 0, unc = null, root = null;
+    try { sp = parseKraken2(A.text || ""); } catch (e) { sp = []; }
+    String(A.text || "").split(/\r?\n/).forEach(function (l) {
+      if (!l.trim()) return; lines++;
+      var p = l.split("\t"); if (p.length < 6) { bad++; return; }
+      var rank = String(p[3]).trim();
+      if (rank === "U") unc = +p[1]; if (rank === "R") root = +p[1];
+    });
+    A.k2 = { species: sp, rows: lines };
+    if (!sp.length) add("error", "No species rows (rank S) with reads — nothing to import." + (bad ? " " + bad + " line(s) don’t have the 6 Kraken2 report columns." : ""));
+    else {
+      var tot = sp.reduce(function (s, x) { return s + x.reads; }, 0);
+      add("ok", sp.length + " species · " + fmt(tot) + " species-level reads" + (root != null ? " · " + fmt(root) + " classified" : "") + (unc != null ? " · " + fmt(unc) + " unclassified" + (root != null && root + unc > 0 ? " (" + Math.round(unc / (root + unc) * 100) + "%)" : "") : "") + ".");
+    }
+    if (bad && sp.length) add("warn", bad + " line(s) don’t have the 6 report columns and are ignored.");
+    if (unc != null && root != null && root + unc > 0 && unc / (root + unc) > 0.9) add("warn", "Over 90% of reads are unclassified — check the database / sample.");
+    var nm = k2StripName(A.name), L = fpLoadedKeys();
+    if (L.keys[mbonSampleKey(nm)]) add("ok", "File name <code>" + esc(nm) + "</code> matches a loaded sample — it will be preselected when you link the report.");
+    else add("info", "Next you link it to a sample (file name <code>" + esc(nm) + "</code> doesn’t match a loaded sample ID).");
+  }
+  // Bracken table → Kraken2-style report text
+  function fpBracken(A) {
+    var T = fpTable(A), H = T.names.map(fpN), nI = H.indexOf("name"), tI = H.indexOf("taxonomyid"), lI = H.indexOf("taxonomylvl"),
+      rI = H.indexOf("newestreads") >= 0 ? H.indexOf("newestreads") : H.indexOf("krakenassignedreads"), fI = H.indexOf("fractiontotalreads");
+    var out = [], species = [], reads = 0;
+    T.rows.forEach(function (r) {
+      if (String(fpStr(r[lI])).toUpperCase() !== "S") return;
+      var n = Math.round(fpNum(r[rI]) || 0); if (n <= 0) return;
+      var pct = fI >= 0 ? (fpNum(r[fI]) || 0) * 100 : 0;
+      out.push(pct.toFixed(2) + "\t" + n + "\t" + n + "\tS\t" + fpStr(r[tI]) + "\t  " + fpStr(r[nI]));
+      species.push({ species: fpStr(r[nI]), reads: n, group: "Unknown" }); reads += n;
+    });
+    return { text: out.join("\n") + "\n", lines: out.length, reads: reads, species: species };
+  }
+
+  // ---- dialog ------------------------------------------------------------------
+  var FP = { files: [], cur: 0, prefs: fpPrefs(), el: null };
+  var FP_CAT_ICON = { Reads: "🧬", Metadata: "🗺️", Taxonomy: "🌳", Other: "📄" };
+  function fpSevCount(A) { var e = 0, w = 0; (A.issues || []).forEach(function (x) { if (x.sev === "error") e++; else if (x.sev === "warn") w++; }); return { e: e, w: w }; }
+  function fpNeedsLook(A) { var c = fpSevCount(A); return c.e || c.w || A.kind === "unknown" || A.kind === "custom_meta"; }
+
+  function fpOpen(files) {
+    var arr = Array.prototype.slice.call(files || []).filter(function (f) { return f && !/^~\$/.test(f.name || ""); });   // Excel lock files
+    if (!arr.length) return;
+    FP_LOADED = null;
+    Promise.all(arr.map(fpRead)).then(function (As) {
+      FP.files = (FP.el ? FP.files : []).concat(As);
+      FP.files.forEach(fpCheck);
+      if (!FP.el && FP.prefs.mode === "issues" && !FP.files.some(fpNeedsLook)) { fpImport(); return; }
+      if (!FP.el) FP.cur = 0; else FP.cur = FP.files.length - As.length;
+      fpShow();
+    });
+  }
+  function fpShow() {
+    if (!FP.el) {
+      var bg = document.createElement("div");
+      bg.className = "fp-bg";
+      bg.innerHTML = '<div class="fp-dlg" role="dialog" aria-label="Check files before import">' +
+        '<div class="fp-head"><div><h3>Check files before import</h3><div class="fp-sub" id="fp-sub"></div></div><span class="fp-sp"></span>' +
+          '<button type="button" class="fp-btn" data-a="rules" title="Which column names are read as latitude, longitude, sample ID, date, depth…">⚙ Column name rules…</button>' +
+          '<button type="button" class="fp-x" data-a="cancel" aria-label="Close">×</button></div>' +
+        '<div class="fp-main"><nav class="fp-files" id="fp-files"></nav><section class="fp-pane" id="fp-pane"></section></div>' +
+        '<div class="fp-foot"><label class="fp-mode">Show this check <select data-a="mode">' +
+          '<option value="always">for every file</option><option value="issues">only when something needs a look</option></select></label>' +
+          '<span class="fp-sp"></span><span class="fp-sum" id="fp-sum"></span>' +
+          '<button type="button" class="fp-btn" data-a="cancel">Cancel</button><button type="button" class="fp-btn pri" data-a="import" id="fp-import">Import</button></div></div>';
+      document.body.appendChild(bg);
+      FP.el = bg;
+      bg.querySelector('[data-a="mode"]').value = FP.prefs.mode;
+      bg.addEventListener("click", fpOnClick);
+      bg.addEventListener("change", fpOnChange);
+      bg.addEventListener("keydown", fpOnKey);
+      bg.addEventListener("mousedown", function (e) { if (e.target === bg) fpClose(); });
+      document.addEventListener("keydown", fpEsc, true);
+      // more files dropped on the dialog join the batch
+      bg.addEventListener("dragover", function (e) { e.preventDefault(); e.stopPropagation(); });
+      bg.addEventListener("drop", function (e) { e.preventDefault(); e.stopPropagation(); if (e.dataTransfer && e.dataTransfer.files.length) fpOpen(e.dataTransfer.files); });
+    }
+    fpRenderAll();
+  }
+  function fpEsc(e) { if (e.key === "Escape" && FP.el && !document.querySelector(".fp-rules-bg")) { e.stopPropagation(); fpClose(); } }
+  function fpClose() {
+    if (!FP.el) return;
+    FP.el.remove(); FP.el = null; FP.files = [];
+    document.removeEventListener("keydown", fpEsc, true);
+  }
+  function fpRenderAll() { fpRenderList(); fpRenderPane(); fpRenderFoot(); }
+  function fpRenderList() {
+    var host = FP.el.querySelector("#fp-files");
+    host.innerHTML = FP.files.map(function (A, i) {
+      var K = FP_KINDS[A.kind] || FP_KINDS.unknown, c = fpSevCount(A);
+      var st = A.kind === "skip" ? '<span class="fp-st skip">skip</span>' : c.e ? '<span class="fp-st err">⛔ ' + c.e + '</span>' : c.w ? '<span class="fp-st warn">⚠ ' + c.w + '</span>' : '<span class="fp-st ok">✓</span>';
+      return '<button type="button" class="fp-file' + (i === FP.cur ? " on" : "") + (A.kind === "skip" ? " skipped" : "") + '" data-i="' + i + '" title="' + esc(A.name) + '">' +
+        '<span class="fp-fi">' + (FP_CAT_ICON[K.cat] || "📄") + '</span><span class="fp-fn"><b>' + esc(A.name) + '</b><small>' + esc(K.label) + '</small></span>' + st + '</button>';
+    }).join("") + '<label class="fp-addmore" title="Add more files to this batch">+ Add files<input type="file" multiple hidden data-a="more"></label>';
+    var n = FP.files.length, need = FP.files.filter(function (A) { return A.kind !== "skip" && fpSevCount(A).e; }).length;
+    FP.el.querySelector("#fp-sub").textContent = n + " file" + (n === 1 ? "" : "s") + (need ? " · " + need + " need" + (need === 1 ? "s" : "") + " a fix before import" : "");
+  }
+  function fpRenderFoot() {
+    var go = FP.files.filter(function (A) { return A.kind !== "skip"; }), bad = go.filter(function (A) { return fpSevCount(A).e; });
+    var b = FP.el.querySelector("#fp-import");
+    b.disabled = !go.length || bad.length > 0;
+    b.textContent = go.length ? "Import " + go.length + " file" + (go.length === 1 ? "" : "s") : "Nothing to import";
+    FP.el.querySelector("#fp-sum").innerHTML = bad.length ? "⛔ Fix or skip: " + bad.map(function (A) { return "<b>" + esc(A.name) + "</b>"; }).join(", ") : (FP.files.length - go.length ? (FP.files.length - go.length) + " skipped" : "");
+  }
+  function fpKindSelect(A) {
+    var cats = ["Reads", "Metadata", "Taxonomy", "Other"], h = "";
+    cats.forEach(function (cat) {
+      h += '<optgroup label="' + cat + '">' + Object.keys(FP_KINDS).filter(function (k) { return FP_KINDS[k].cat === cat; }).map(function (k) {
+        return '<option value="' + k + '"' + (A.kind === k ? " selected" : "") + ">" + esc(FP_KINDS[k].label) + (A.kindAuto === k && k !== "unknown" ? "  (detected)" : "") + "</option>"; }).join("") + "</optgroup>";
+    });
+    return '<select class="fp-in" data-a="kind">' + h + "</select>";
+  }
+  function fpFmtLine(A) {
+    var bits = [A.fmt === "xlsx" ? "Excel workbook" : A.fmt === "html" ? "HTML" : ({ "\t": "Tab-separated", ",": "Comma-separated", ";": "Semicolon-separated", "|": "Pipe-separated" }[(fpSheet(A) || {}).delim] || "Text")];
+    if (A.fmt !== "html" && A.kind !== "k2" && A.kind !== "bracken") { var T = A.table || fpTable(A); bits.push(fmt(T.rows.length) + " rows × " + T.names.length + " columns"); }
+    bits.push(A.size >= 1048576 ? (A.size / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(A.size / 1024)) + " KB");
+    return bits.join(" · ");
+  }
+  function fpRenderPane() {
+    var host = FP.el.querySelector("#fp-pane"), A = FP.files[FP.cur];
+    if (!A) { host.innerHTML = ""; return; }
+    var K = FP_KINDS[A.kind] || FP_KINDS.unknown, gridKind = FP_TABLE_KINDS[A.kind] && A.fmt !== "html";
+    var h = '<div class="fp-top"><div class="fp-title"><b>' + esc(A.name) + '</b><span>' + esc(fpFmtLine(A)) + '</span></div>' +
+      '<label class="fp-kind">Import as ' + fpKindSelect(A) + '</label></div>' +
+      '<div class="fp-why">' + esc(K.desc || "") + (A.why ? ' <span class="fp-dim">Detected from: ' + esc(A.why) + '.</span>' : "") +
+        (A.kindUser ? ' <span class="fp-chg">Changed by you — <button type="button" class="fp-lnk" data-a="kindauto">back to “' + esc(FP_KINDS[A.kindAuto].label) + '”</button></span>' : "") + '</div>';
+    var roles = K.roles && gridKind ? fpRolesHtml(A) : "";
+    h += '<div class="fp-cols2' + (roles ? "" : " one") + '"><div class="fp-issues"><h4>Checks</h4>' + fpIssuesHtml(A) + "</div>" + (roles ? '<div class="fp-roles"><h4>Key columns <span class="fp-dim">— which column is which; renamed to the standard name on import</span></h4>' + roles + "</div>" : "") + "</div>";
+    if (A.kind === "skip") h += "";
+    else if (A.kind === "k2" || A.kind === "bracken") h += fpK2Html(A);
+    else if (A.fmt === "html") h += '<pre class="fp-pre">' + esc(String(A.text).replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").slice(0, 1200)) + "…</pre>";
+    else if (gridKind || A.kind === "skip") h += fpGridHtml(A);
+    host.innerHTML = h;
+  }
+  function fpIssuesHtml(A) {
+    return '<ul class="fp-iss">' + (A.issues || []).map(function (x, i) {
+      var ic = { error: "⛔", warn: "⚠️", info: "ℹ️", ok: "✓" }[x.sev];
+      return '<li class="' + x.sev + '"><span class="fp-ic">' + ic + '</span><span class="fp-it">' + x.text + "</span>" +
+        (x.fix ? '<button type="button" class="fp-fix" data-fix="' + i + '">' + esc(x.fix.label) + "</button>" : "") +
+        (x.fix2 ? '<button type="button" class="fp-fix ghost" data-fix2="' + i + '">' + esc(x.fix2.label) + "</button>" : "") + "</li>";
+    }).join("") + "</ul>";
+  }
+  function fpRolesHtml(A) {
+    var K = FP_KINDS[A.kind], roles = fpRoles(A), names = fpNames(A), W = names.length;
+    return '<table class="fp-rt">' + K.roles.map(function (f) {
+      var F = FP_FIELDS[f], c = roles[f], req = FP_ROLE_REQ[f], cur = c >= 0 ? names[c] : "";
+      var canon = c >= 0 && !F.special ? fpCanonFor(f, cur) : "";
+      var R = fpRule(f), known = c >= 0 && (R.accept.indexOf(fpN(cur)) >= 0 || R.alias.indexOf(fpN(cur)) >= 0);
+      var opts = '<option value="-1">— none —</option>';
+      for (var i = 0; i < W; i++) if (!A.drop[i] && (names[i] || fpColHasData(A, i))) opts += '<option value="' + i + '"' + (i === c ? " selected" : "") + ">" + esc(fpColLetter(i) + " · " + (names[i] || "(no name)")) + "</option>";
+      var status = c < 0 ? (req === "req" || (req === "id" && !(roles.samp_name >= 0 || roles.samp_number >= 0)) ? '<span class="fp-miss">missing</span>' : '<span class="fp-dim">not in file</span>')
+        : F.special ? '<span class="fp-ok">→ min &amp; max depth</span>' : canon !== cur ? '<span class="fp-ren">→ <code>' + esc(canon) + "</code></span>" : '<span class="fp-ok">✓</span>';
+      var rem = c >= 0 && A.rolesUser[f] && !known && fpN(cur) ? '<label class="fp-rem" title="Add to Column name rules, so future files are read the same way"><input type="checkbox" data-rem="' + f + '"' + (A.remember[f] !== false ? " checked" : "") + '> always read “' + esc(cur) + '” as ' + esc(F.special ? "depth" : f) + "</label>" : "";
+      return '<tr><th title="' + esc(f) + '">' + esc(F.label) + (req === "req" || req === "id" ? ' <i class="fp-req" title="' + (req === "id" ? "A sample ID is required (samp_name or samp_number)" : "Required") + '">*</i>' : "") + '</th><td><select class="fp-in sm" data-role="' + f + '">' + opts + "</select></td><td>" + status + rem + "</td></tr>";
+    }).join("") + "</table>";
+  }
+  function fpColHasData(A, c) { var g = fpSheet(A).grid; for (var r = A.hdr + 1; r < g.length; r++) if (fpStr((g[r] || [])[c]) !== "") return true; return false; }
+  function fpK2Html(A) {
+    var sp = (A.k2 && A.k2.species || []).slice().sort(function (a, b) { return b.reads - a.reads; }), tot = sp.reduce(function (s, x) { return s + x.reads; }, 0);
+    return '<div class="fp-k2"><table class="fp-kt"><thead><tr><th>Species (top ' + Math.min(25, sp.length) + " of " + sp.length + ')</th><th>Group</th><th class="n">Reads</th><th class="n">% of species reads</th></tr></thead><tbody>' +
+      sp.slice(0, 25).map(function (s) { return "<tr><td><i>" + esc(s.species) + "</i>" + (s.commonName ? ' <span class="fp-dim">' + esc(s.commonName) + "</span>" : "") + "</td><td>" + esc(s.group || "") + '</td><td class="n">' + fmt(s.reads) + '</td><td class="n">' + (tot ? (s.reads / tot * 100).toFixed(1) : "0") + "%</td></tr>"; }).join("") +
+      '</tbody></table><pre class="fp-pre">' + esc(String(A.kind === "bracken" ? fpBracken(A).text : A.text || "").split(/\r?\n/).slice(0, 14).join("\n")) + "</pre></div>";
+  }
+  function fpGridHtml(A) {
+    var S = fpSheet(A), g = S.grid, names = fpNames(A), W = names.length, T = A.table || fpTable(A), marks = A.marks || {};
+    var useful = 0; for (var u = 0; u < W; u++) if (names[u] || fpColHasData(A, u)) useful = u + 1;
+    var maxC = Math.min(useful, 60), roles = T.roles, roleOf = {};
+    Object.keys(roles).forEach(function (f) { if (roles[f] >= 0) roleOf[roles[f]] = f; });
+    var bar = '<div class="fp-gbar">' +
+      (A.fmt === "xlsx" && A.kind !== "asv_wb" ? '<span class="fp-tabs">' + A.sheets.map(function (s, i) { return '<button type="button" class="' + (i === A.si ? "on" : "") + '" data-sheet="' + i + '">' + esc(s.name) + " <small>" + Math.max(0, s.grid.length - 1) + "</small></button>"; }).join("") + "</span>" : "") +
+      (A.fmt === "xlsx" && A.kind === "asv_wb" ? '<span class="fp-dim">Showing sheet <b>' + esc(S.name) + "</b> (edits apply to it; other sheets are kept as they are)</span>" : "") +
+      '<label class="fp-f">Column names on row <input type="number" class="fp-in sm" data-a="hdr" min="' + (S.rowNo[0] || 1) + '" value="' + fpRowLabel(A, A.hdr) + '" style="width:4.6rem"></label>' +
+      (A.hdr !== fpAutoHeader(A) ? '<button type="button" class="fp-lnk" data-a="hdrauto">auto (row ' + fpRowLabel(A, fpAutoHeader(A)) + ")</button>" : '<span class="fp-dim">auto-detected</span>') +
+      '<span class="fp-sp"></span>' +
+      '<button type="button" class="fp-btn sm" data-a="fr" aria-expanded="' + (!!A.frOpen) + '">Find &amp; replace</button>' +
+      '<span class="fp-dl"><select class="fp-in sm" data-a="dlfmt"><option value="tsv">TSV</option><option value="csv">CSV</option>' + (window.XLSX ? '<option value="xlsx">Excel</option>' : "") + '</select><button type="button" class="fp-btn sm" data-a="dl" title="Download this table with your fixes (FAIRe comment rows kept)">⤓ Fixed copy</button></span>' +
+      (Object.keys(A.edits).length + Object.keys(A.ren).length + Object.keys(A.drop).length ? '<button type="button" class="fp-lnk danger" data-a="undoall" title="Drop every edit, rename and left-out column for this file">Undo my changes</button>' : "") +
+      "</div>";
+    if (A.frOpen) bar += '<div class="fp-fr"><select class="fp-in sm" data-fr="col"><option value="-1">All columns</option>' + T.cols.map(function (c, j) { return '<option value="' + c + '">' + esc(T.names[j] || fpColLetter(c)) + "</option>"; }).join("") + "</select>" +
+      '<input type="text" class="fp-in sm" data-fr="find" placeholder="find"><input type="text" class="fp-in sm" data-fr="rep" placeholder="replace with">' +
+      '<label class="fp-chk"><input type="checkbox" data-fr="whole"> whole cell</label><label class="fp-chk"><input type="checkbox" data-fr="case"> match case</label>' +
+      '<button type="button" class="fp-btn sm pri" data-a="frgo">Replace all</button><span class="fp-dim" data-fr="msg"></span></div>';
+    // rows: a few above the header (skipped), the header, then data rows
+    var above = [];
+    for (var r = Math.max(0, A.hdr - 6); r < A.hdr; r++) above.push(r);
+    var body = [], shown = 0;
+    for (r = A.hdr + 1; r < g.length && shown < A.limit; r++) { if (fpRowBlank(g[r])) continue; body.push(r); if (!fpIsComment(g[r])) shown++; }
+    var dataLeft = T.rows.length - shown;
+    var hdrCells = "";
+    for (var c = 0; c < maxC; c++) {
+      var m = marks[c] || {}, dropped = !!A.drop[c], role = roleOf[c];
+      var badge = dropped ? '<span class="fp-bdg off">left out</span>' : m.spell ? '<button type="button" class="fp-bdg spell" data-spell="' + c + '" title="Rename to the FAIRe term">→ ' + esc(m.spell) + "?</button>" :
+        m.role ? '<span class="fp-bdg role" title="Renamed on import">→ ' + esc(m.role) + "</span>" : role ? '<span class="fp-bdg ok" title="' + esc(FP_FIELDS[role].label) + '">' + esc(FP_FIELDS[role].label.split(" (")[0]) + "</span>" : "";
+      hdrCells += '<th class="fp-hc' + (dropped ? " dropped" : "") + (m.spell ? " spell" : "") + (A.ren[c] != null ? " renamed" : "") + '"><div class="fp-hl"><span class="fp-cl">' + fpColLetter(c) + '</span><input type="text" class="fp-hn" data-ren="' + c + '" value="' + esc(names[c]) + '" placeholder="(no name)" spellcheck="false">' +
+        '<button type="button" class="fp-hx" data-drop="' + c + '" title="' + (dropped ? "Include this column again" : "Leave this column out") + '">' + (dropped ? "↺" : "✕") + "</button></div>" + badge + "</th>";
+    }
+    var rowHtml = function (r2, cls) {
+      var row = g[r2] || [], com = fpIsComment(row), tds = "";
+      for (var c2 = 0; c2 < maxC; c2++) {
+        var key = r2 + "," + c2, ed = A.edits[key] != null, v = ed ? A.edits[key] : row[c2];
+        tds += '<td class="' + (ed ? "ed " : "") + (A.drop[c2] ? "dropped" : "") + '"' + (cls === "data" && !com ? ' data-cell="' + key + '"' : "") + (ed ? ' title="was: ' + esc(fpStr(row[c2])) + '"' : "") + ">" + esc(fpStr(v)) + "</td>";
+      }
+      return '<tr class="' + cls + (com ? " com" : "") + '"><th class="fp-rn"><button type="button" data-hdr="' + r2 + '" title="Use row ' + fpRowLabel(A, r2) + ' as the column names">' + fpRowLabel(A, r2) + "</button></th>" + tds + "</tr>";
+    };
+    return bar + '<div class="fp-gwrap"><table class="fp-grid">' +
+      (above.length ? "<tbody class=\"above\">" + above.map(function (r3) { return rowHtml(r3, "skip"); }).join("") + "</tbody>" : "") +
+      '<thead><tr><th class="fp-rn hdr" title="Column names row">' + fpRowLabel(A, A.hdr) + "</th>" + hdrCells + "</tr></thead>" +
+      "<tbody>" + body.map(function (r4) { return rowHtml(r4, "data"); }).join("") + "</tbody></table></div>" +
+      '<div class="fp-gfoot">' + (useful > maxC ? "Showing the first " + maxC + " of " + useful + " columns (all are imported). " : "") +
+      (dataLeft > 0 ? fmt(dataLeft) + " more row(s) not shown — <button type=\"button\" class=\"fp-lnk\" data-a=\"more\">show " + Math.min(500, dataLeft) + " more</button>. " : "") +
+      "Click a cell to edit it · click a row number to use that row as the column names.</div>";
+  }
+
+  // ---- events ------------------------------------------------------------------
+  function fpCur() { return FP.files[FP.cur]; }
+  function fpRefresh(all) {
+    if (all) FP.files.forEach(fpCheck); else fpCheck(fpCur());
+    var pane = FP.el.querySelector(".fp-gwrap"), st = pane ? { t: pane.scrollTop, l: pane.scrollLeft } : null;
+    fpRenderAll();
+    var p2 = FP.el.querySelector(".fp-gwrap"); if (p2 && st) { p2.scrollTop = st.t; p2.scrollLeft = st.l; }
+  }
+  function fpResetCols(A) { A.ren = {}; A.drop = {}; A.edits = {}; Object.keys(A.roles).forEach(function (f) { if (!A.rolesUser[f]) delete A.roles[f]; }); }
+  function fpRedetect(A) { fpDetect(A); if (!A.kindUser) A.kind = A.kindAuto; }
+  function fpOnClick(e) {
+    var t = e.target, A = fpCur(), b;
+    if ((b = t.closest("[data-i]")) && b.classList.contains("fp-file")) { FP.cur = +b.getAttribute("data-i"); fpRenderAll(); return; }
+    if ((b = t.closest("[data-a]"))) {
+      var a = b.getAttribute("data-a");
+      if (a === "cancel") { fpClose(); return; }
+      if (a === "import") { fpImport(); return; }
+      if (a === "rules") { fpOpenRules(); return; }
+      if (!A) return;
+      if (a === "kindauto") { A.kind = A.kindAuto; A.kindUser = false; fpRefresh(true); return; }
+      if (a === "hdrauto") { A.hdr = fpAutoHeader(A); fpResetCols(A); fpRedetect(A); fpRefresh(true); return; }
+      if (a === "fr") { A.frOpen = !A.frOpen; fpRenderPane(); return; }
+      if (a === "frgo") { fpFindReplace(A); return; }
+      if (a === "dl") { fpDownload(A, FP.el.querySelector('[data-a="dlfmt"]').value); return; }
+      if (a === "more") { A.limit += 500; fpRenderPane(); return; }
+      if (a === "undoall") { fpResetCols(A); fpRefresh(); return; }
+      return;
+    }
+    if ((b = t.closest("[data-fix],[data-fix2]"))) {
+      var two = b.hasAttribute("data-fix2"), x = A.issues[+b.getAttribute(two ? "data-fix2" : "data-fix")];
+      if (x) { (two ? x.fix2 : x.fix).fn(); fpRefresh(true); }
+      return;
+    }
+    if ((b = t.closest("[data-spell]"))) { var c = +b.getAttribute("data-spell"); A.ren[c] = A.marks[c].spell; fpRefresh(); return; }
+    if ((b = t.closest("[data-drop]"))) { var c2 = +b.getAttribute("data-drop"); if (A.drop[c2]) delete A.drop[c2]; else A.drop[c2] = 1; fpRefresh(); return; }
+    if ((b = t.closest("[data-hdr]"))) { A.hdr = +b.getAttribute("data-hdr"); fpResetCols(A); fpRedetect(A); fpRefresh(true); return; }
+    if ((b = t.closest("[data-sheet]"))) { A.si = +b.getAttribute("data-sheet"); A.hdr = fpAutoHeader(A); A.roles = {}; A.rolesUser = {}; fpResetCols(A); fpRedetect(A); fpRefresh(true); return; }
+    var td = t.closest("td[data-cell]");
+    if (td && !td.querySelector("input")) fpEditCell(td);
+  }
+  function fpOnChange(e) {
+    var t = e.target, A = fpCur();
+    if (t.getAttribute("data-a") === "mode") { FP.prefs.mode = t.value; fpSavePrefs(FP.prefs); return; }
+    if (t.getAttribute("data-a") === "more" && t.files) { var fl = t.files; fpOpen(fl); t.value = ""; return; }
+    if (!A) return;
+    if (t.getAttribute("data-a") === "kind") {
+      A.kind = t.value; A.kindUser = A.kind !== A.kindAuto; A.roles = {}; A.rolesUser = {};
+      if (A.fmt === "xlsx" && A.kind !== "skip") { var si = fpPickSheet(A, A.kind); if (si !== A.si) { A.si = si; A.hdr = fpAutoHeader(A); fpResetCols(A); } }
+      fpRefresh(true); return;
+    }
+    if (t.getAttribute("data-a") === "hdr") {
+      var want = +t.value, rn = fpSheet(A).rowNo, idx = rn.indexOf(want);
+      if (idx < 0) { for (var i = 0; i < rn.length; i++) if (rn[i] >= want) { idx = i; break; } }
+      if (idx >= 0) { A.hdr = idx; fpResetCols(A); fpRedetect(A); }
+      fpRefresh(true); return;
+    }
+    if (t.hasAttribute("data-role")) {
+      var f = t.getAttribute("data-role"), v = +t.value;
+      A.roles[f] = v; A.rolesUser[f] = true;
+      Object.keys(A.roles).forEach(function (g2) { if (g2 !== f && A.roles[g2] === v && v >= 0) A.roles[g2] = -1; });
+      fpRefresh(); return;
+    }
+    if (t.hasAttribute("data-rem")) { A.remember[t.getAttribute("data-rem")] = t.checked; return; }
+    if (t.hasAttribute("data-ren")) {
+      var c = +t.getAttribute("data-ren"), raw = fpRawHeader(A)[c] || "", nv = t.value.trim();
+      if (nv === raw) delete A.ren[c]; else A.ren[c] = nv;
+      if (!A.kindUser) fpRedetect(A);
+      fpRefresh(); return;
+    }
+  }
+  function fpOnKey(e) {
+    if (e.key === "Enter" && e.target.hasAttribute && e.target.hasAttribute("data-ren")) { e.preventDefault(); e.target.blur(); }
+  }
+  function fpEditCell(td) {
+    var A = fpCur(), key = td.getAttribute("data-cell"), rc = key.split(","), g = fpSheet(A).grid;
+    var orig = (g[+rc[0]] || [])[+rc[1]], cur = A.edits[key] != null ? A.edits[key] : fpStr(orig);
+    var inp = document.createElement("input"); inp.type = "text"; inp.className = "fp-cin"; inp.value = cur;
+    td.textContent = ""; td.appendChild(inp); inp.focus(); inp.select();
+    var done = false;
+    var commit = function (save) {
+      if (done) return; done = true;
+      if (save) { if (inp.value === fpStr(orig)) delete A.edits[key]; else A.edits[key] = inp.value; }
+      fpRefresh();
+    };
+    inp.addEventListener("keydown", function (ev) {
+      if (ev.key === "Enter") { ev.preventDefault(); commit(true); }
+      else if (ev.key === "Escape") { ev.preventDefault(); ev.stopPropagation(); commit(false); }
+    });
+    inp.addEventListener("blur", function () { commit(true); });
+  }
+  function fpFindReplace(A) {
+    var q = function (k) { return FP.el.querySelector('[data-fr="' + k + '"]'); };
+    var col = +q("col").value, find = q("find").value, rep = q("rep").value, whole = q("whole").checked, mc = q("case").checked;
+    if (!find) { q("msg").textContent = "Type what to find."; return; }
+    var T = fpTable(A), n = 0, rx = new RegExp(find.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), mc ? "g" : "gi");
+    T.rows.forEach(function (row, i) {
+      T.cols.forEach(function (c, j) {
+        if (col >= 0 && c !== col) return;
+        var s = fpStr(row[j]), ns;
+        if (whole) ns = (mc ? s === find : s.toLowerCase() === find.toLowerCase()) ? rep : s;
+        else ns = s.replace(rx, rep);
+        if (ns !== s) { A.edits[T.src[i] + "," + c] = ns; n++; }
+      });
+    });
+    fpRefresh();
+    var m = FP.el.querySelector('[data-fr="msg"]'); if (m) m.textContent = n + " cell(s) changed";
+  }
+
+  // ---- column name rules -------------------------------------------------------
+  var FP_RULE_GROUPS = [
+    ["Sample metadata", ["samp_name", "samp_number", "decimalLatitude", "decimalLongitude", "eventDate", "station_id", "expedition_id", "minimumDepthInMeters", "maximumDepthInMeters", "depth", "tot_depth_water_col", "temp", "salinity", "samp_category", "lib_id", "assay_name"]],
+    ["ASV tables", ["featureid", "taxonomy"]],
+    ["Wilderlab tables", ["UID", "JobID", "ClientSampleID", "Latitude", "Longitude", "CollectionDate", "TaxID", "Count"]]
+  ];
+  function fpOpenRules() {
+    var bg = document.createElement("div"); bg.className = "fp-rules-bg";
+    document.body.appendChild(bg);
+    function draw() {
+      var P = FP.prefs;
+      bg.innerHTML = '<div class="fp-rules" role="dialog" aria-label="Column name rules"><div class="fp-head"><div><h3>Column name rules</h3><div class="fp-sub">When a file is checked, a column whose name matches one of these is read as the standard column on the left (and renamed to it on import). Matching ignores case, spaces and punctuation.</div></div><span class="fp-sp"></span><button type="button" class="fp-x" data-r="close" aria-label="Close">×</button></div>' +
+        '<div class="fp-rbody">' + FP_RULE_GROUPS.map(function (G) {
+          return '<h4>' + esc(G[0]) + "</h4>" + G[1].map(function (f) {
+            var F = FP_FIELDS[f], rm = (P.remove[f] || []).map(fpN);
+            var chips = F.accept.map(function (a) { return '<span class="fp-chip std" title="The report reads this name directly">' + esc(a) + "</span>"; }).join("") +
+              F.alias.map(function (a) { var off = rm.indexOf(fpN(a)) >= 0; return '<span class="fp-chip' + (off ? " off" : "") + '">' + esc(a) + '<button type="button" data-r="' + (off ? "restore" : "rm") + '" data-f="' + f + '" data-v="' + esc(a) + '" title="' + (off ? "Use this name again" : "Stop reading this name as " + f) + '">' + (off ? "↺" : "×") + "</button></span>"; }).join("") +
+              (P.add[f] || []).map(function (a) { return '<span class="fp-chip user">' + esc(a) + '<button type="button" data-r="del" data-f="' + f + '" data-v="' + esc(a) + '" title="Remove your rule">×</button></span>'; }).join("");
+            return '<div class="fp-rr"><div class="fp-rl"><b>' + esc(F.label) + "</b><code>" + esc(F.special ? "min + max depth" : f) + "</code></div><div class=\"fp-rc\">" + chips +
+              '<input type="text" class="fp-in sm" data-r="add" data-f="' + f + '" placeholder="+ add a name, Enter"></div></div>';
+          }).join("");
+        }).join("") + '</div><div class="fp-foot"><button type="button" class="fp-lnk danger" data-r="reset">Reset to defaults</button><span class="fp-sp"></span><span class="fp-dim">Saved in this browser for every report.</span><button type="button" class="fp-btn pri" data-r="close">Done</button></div></div>';
+      var inp = bg.querySelector('[data-r="add"]'); if (inp && bg._focusF) { var el = bg.querySelector('[data-r="add"][data-f="' + bg._focusF + '"]'); if (el) el.focus(); }
+    }
+    function changed() { fpSavePrefs(FP.prefs); FP_KNOWN = null; if (FP.el) { FP.files.forEach(function (A) { if (A.fmt !== "html") fpRedetect(A); }); fpRefresh(true); } }
+    bg.addEventListener("click", function (e) {
+      var b = e.target.closest("[data-r]"); if (e.target === bg) { close(); return; } if (!b || b.tagName === "INPUT") return;
+      var r = b.getAttribute("data-r"), f = b.getAttribute("data-f"), v = b.getAttribute("data-v"), P = FP.prefs;
+      if (r === "close") { close(); return; }
+      if (r === "reset") { if (!window.confirm("Remove all your column name rules and restore the defaults?")) return; P.add = {}; P.remove = {}; }
+      if (r === "rm") (P.remove[f] = P.remove[f] || []).push(v);
+      if (r === "restore") P.remove[f] = (P.remove[f] || []).filter(function (x) { return fpN(x) !== fpN(v); });
+      if (r === "del") P.add[f] = (P.add[f] || []).filter(function (x) { return x !== v; });
+      changed(); draw();
+    });
+    bg.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") { e.stopPropagation(); close(); return; }
+      var t = e.target; if (e.key !== "Enter" || t.getAttribute("data-r") !== "add") return;
+      var f = t.getAttribute("data-f"), v = t.value.trim(); if (!v) return;
+      fpAddAlias(f, v); bg._focusF = f; changed(); draw();
+    });
+    function close() { bg.remove(); }
+    draw();
+  }
+  // a name the user wants read as field f (also clears a removal of it)
+  function fpAddAlias(f, v) {
+    var P = FP.prefs, n = fpN(v); if (!n) return;
+    P.remove[f] = (P.remove[f] || []).filter(function (x) { return fpN(x) !== n; });
+    var R = fpRule(f); if (R.accept.indexOf(n) >= 0 || R.alias.indexOf(n) >= 0) return;
+    // a name can only mean one field
+    Object.keys(P.add).forEach(function (g) { P.add[g] = (P.add[g] || []).filter(function (x) { return fpN(x) !== n; }); });
+    (P.add[f] = P.add[f] || []).push(v);
+  }
+
+  // ---- building the files that go to the importers -----------------------------
+  function fpBase(name) { return String(name || "file").replace(/\.(kraken2\.report\.txt|kraken2\.report|txt|tsv|csv|tab|xlsx|xlsm|xls|ods|json|report|kreport|k2report|breport)$/i, ""); }
+  function fpChanged(A) {
+    var T = fpTable(A), raw = fpRawHeader(A), W = fpNames(A).length;
+    if (Object.keys(A.edits).length || A.hdr !== fpNatural(A)) return true;
+    var expect = [];
+    for (var c = 0; c < W; c++) if (raw[c] || fpColHasData(A, c)) expect.push(raw[c] || "");
+    return JSON.stringify(T.names) !== JSON.stringify(expect);
+  }
+  function fpCellOut(v) { return v instanceof Date ? mbonCellText(v) : (v == null ? "" : (typeof v === "number" ? String(+v.toPrecision(15)) : String(v))); }
+  function fpDelim(rows, d) {
+    return rows.map(function (r) { return r.map(function (v) { var s = fpCellOut(v); return (s.indexOf(d) >= 0 || /["\r\n]/.test(s)) ? '"' + s.replace(/"/g, '""') + '"' : s; }).join(d); }).join("\n") + "\n";
+  }
+  // comment rows (FAIRe '# requirement_level_code' …) re-projected onto the output columns
+  function fpCommentRows(A, T) {
+    var g = fpSheet(A).grid, n = T.names.length;
+    return T.comments.map(function (r) {
+      var row = g[r] || [], first = -1;
+      for (var i = 0; i < row.length; i++) if (fpStr(row[i])) { first = i; break; }
+      var out = T.cols.map(function (c) { return row[c] == null ? "" : row[c]; });
+      var mi = T.cols.indexOf(first);
+      if (mi > 0) out[mi] = "";
+      out[0] = first >= 0 ? fpStr(row[first]) : "#";          // the "# requirement_level_code" marker stays first
+      while (out.length < n) out.push("");
+      return out;
+    });
+  }
+  function fpTableAoa(A, withComments) {
+    var T = fpTable(A), aoa = [T.names].concat(T.rows);
+    return withComments ? fpCommentRows(A, T).concat(aoa) : aoa;
+  }
+  function fpFile(parts, name, type) {
+    var f;
+    try { f = new File(parts, name, { type: type || "text/plain" }); } catch (e) { f = new Blob(parts, { type: type || "text/plain" }); f.name = name; }
+    return f;
+  }
+  function fpBuild(A) {
+    var k = A.kind, base = fpBase(A.name), f;
+    if (k === "skip" || A.err) return null;
+    if (k === "k2") f = /\.(report|kreport|k2report)$/i.test(A.name) || looksLikeKraken2(A.text || "") ? A.file : fpFile([A.text], base + ".k2report");
+    else if (k === "bracken") f = fpFile([fpBracken(A).text], base + ".k2report");
+    else if (k === "wl_public") f = A.file;
+    else if (k === "asv_wb") {
+      if (!fpChanged(A)) f = A.file;
+      else {
+        var wb = { SheetNames: A.wb.SheetNames.slice(), Sheets: {} };
+        A.wb.SheetNames.forEach(function (sn) { wb.Sheets[sn] = A.wb.Sheets[sn]; });
+        wb.Sheets[fpSheet(A).name] = XLSX.utils.aoa_to_sheet(fpTableAoa(A, false));
+        f = fpFile([XLSX.write(wb, { bookType: "xlsx", type: "array" })], base + ".xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+      }
+    } else {
+      var keepXlsx = A.fmt === "xlsx" && k === "faire_sample" && /^samplemetadata$/i.test(fpSheet(A).name);
+      if (!fpChanged(A) && (A.fmt === "text" || keepXlsx)) f = A.file;
+      else {
+        var csvKinds = { wl_records: 1, wl_samples: 1, wl_jobs: 1, wl_taxa: 1, w02_samples: 1, custom_meta: 1 };
+        var d = csvKinds[k] ? "," : "\t";
+        f = fpFile([fpDelim(fpTableAoa(A, false), d)], base + (d === "," ? ".csv" : ".tsv"), d === "," ? "text/csv" : "text/tab-separated-values");
+      }
+    }
+    try { f._mbonKind = k; f._mbonChecked = true; f._mbonFrom = A.name; } catch (e) { /* frozen */ }
+    return f;
+  }
+  function fpDownload(A, how) {
+    var base = fpBase(A.name) + "_fixed";
+    if (how === "xlsx") {
+      var wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(fpTableAoa(A, true)), (fpSheet(A).name || "data").slice(0, 31));
+      XLSX.writeFile(wb, base + ".xlsx"); return;
+    }
+    var d = how === "csv" ? "," : "\t", blob = new Blob([fpDelim(fpTableAoa(A, true), d)], { type: "text/plain" });
+    var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = base + "." + how; document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  }
+  function fpImport() {
+    var main = [], extra = [], learned = [];
+    FP.files.forEach(function (A) {
+      Object.keys(A.rolesUser).forEach(function (f) {
+        if (!A.rolesUser[f] || A.remember[f] === false || !(FP_KINDS[A.kind].roles || []).length) return;
+        var c = fpRoles(A)[f], nm = c >= 0 ? fpNames(A)[c] : ""; if (!fpN(nm)) return;
+        var R = fpRule(f); if (R.accept.indexOf(fpN(nm)) >= 0 || R.alias.indexOf(fpN(nm)) >= 0) return;
+        fpAddAlias(f, nm); learned.push("“" + nm + "” → " + f);
+      });
+      var f = null;
+      try { f = fpBuild(A); } catch (e) { console.error("[import check]", e); mbonToast("Couldn’t prepare " + A.name, e.message, "error"); }
+      if (!f) return;
+      if (A.kind === "custom_meta") extra.push(f); else main.push(f);
+    });
+    if (learned.length) { fpSavePrefs(FP.prefs); mbonToast("Column name rule" + (learned.length > 1 ? "s" : "") + " saved", learned.join(", ") + " — future files are read the same way (⚙ Column name rules to change).", "metadata"); }
+    fpClose();
+    if (main.length) FP_NEXT(main);
+    if (extra.length) {
+      if (!window.MBONMeta || !window.MBONMeta.openImport) { mbonToast("Metadata & Plots not available", "This report has no Metadata & Plots tab to add extra columns to.", "warn"); return; }
+      var q = extra.slice();
+      var next = function () { var f = q.shift(); if (!f) return; fpWhenIdle(function () { window.MBONMeta.openImport(f, next); }); };
+      next();
+    }
+  }
+  // wait for the Kraken2 link dialogs etc. to finish before opening another dialog
+  function fpWhenIdle(fn) {
+    var t0 = Date.now();
+    (function poll() {
+      var busy = (typeof k2DialogOpen !== "undefined" && k2DialogOpen) || document.querySelector(".mbon-confirm-bg, .mx-modal-bg, .fp-bg");
+      if (busy && Date.now() - t0 < 600000) { setTimeout(poll, 400); return; }
+      fn();
+    })();
+  }
+
+  // ---- wiring into the report ----------------------------------------------------
+  var FP_NEXT = handleFiles;
+  handleFiles = function (files) {
+    var arr = Array.prototype.slice.call(files || []);
+    if (!arr.length) return;
+    if (arr.every(function (f) { return f && f._mbonChecked; })) return FP_NEXT(arr);
+    fpOpen(arr);
+  };
+  // files whose type was chosen in the check go straight to their importer
+  var FP_DETECT_NEXT = detectAndIngest;
+  detectAndIngest = function (parsed) {
+    var k = parsed && parsed.file && parsed.file._mbonKind;
+    try {
+      if (k === "faire_sample" && parsed.isText && parsed.text != null) return ingestSampleMetadata({ file: parsed.file, grid: mbonParseDelimited(parsed.text) });
+      if ((k === "faire_run" || k === "faire_project" || k === "ode_table" || k === "ode_taxa") && parsed.isText && parsed.text != null) { var r = mbonDetectTextTable(parsed); if (r) return r; }
+    } catch (e) { console.error("[import check] routing", e); }
+    return FP_DETECT_NEXT(parsed);
+  };
+  function fpInitLinks() {
+    [["mbon-fd-upload-status", "fd"], ["mbon-dropzone", "panel"]].forEach(function (x) {
+      var el = document.getElementById(x[0]); if (!el || document.getElementById("fp-rules-link-" + x[1])) return;
+      var a = document.createElement("button"); a.type = "button"; a.id = "fp-rules-link-" + x[1]; a.className = "fp-ruleslink";
+      a.textContent = "⚙ Column name rules"; a.title = "Which column names are read as latitude, longitude, sample ID, date, depth… when files are imported";
+      a.addEventListener("click", function (e) { e.stopPropagation(); fpOpenRules(); });
+      el.parentNode.insertBefore(a, el.nextSibling);
+    });
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", fpInitLinks); else setTimeout(fpInitLinks, 0);
+  window.MBONFilePrep = { open: fpOpen, openRules: fpOpenRules, rules: function () { return FP.prefs; }, prefs: fpPrefs, state: function () { return FP; },
+    _fields: FP_FIELDS, _kinds: FP_KINDS };
+  // =================== end Import check (mbon-fileprep-v1) ===================
 
   // ---- public samples (wilderlab.co/explore) -------------------------------------------
   // The Explore map's public samples / batches (catalog: embedded payload.wilderPublicCatalog,
