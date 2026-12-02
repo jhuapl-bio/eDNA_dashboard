@@ -85,7 +85,7 @@ project folder (`data/projects/MBON`) or at the shorthand `data/MBON`; the last 
 resolve to the root and restrict the build to that project. `outputs/` and
 `reports/` are both git-ignored, so per-project builds never get committed.
 
-The report has Cross-Sample, Map, Explore, **Comparison**, **Depth & Environment**, Data Table and Metadata tabs:
+The report has Cross-Sample, Map, Explore, **Comparison**, **Contrast**, **Depth & Environment**, **Metadata & Plots** and Data Table tabs:
 
 - **Map** — a *Map options* panel offers keyless basemaps (Esri Ocean bathymetry — the default — / Light Gray /
   Satellite / Topographic, GEBCO bathymetry, vector coastlines,
@@ -149,6 +149,54 @@ The report has Cross-Sample, Map, Explore, **Comparison**, **Depth & Environment
   the chosen value are left out (and counted in a note); controls are excluded by default.
   Large selections collapse to a few chips plus *Manage selection*, a searchable
   tick-list filtered to all / selected / not selected.
+- **Import check** — every file you load (Data panel, *Filters → Add data*, a drop anywhere on
+  the page, or the Wilderlab dialog) first opens a preview. Each file shows what it was
+  **detected as and why** (Kraken2 report, Bracken table, Wilderlab workbook / API tables / public
+  report, ASV feature table or taxonomy, FAIRe sample / experimentRun / project metadata, or
+  *Extra columns* for Metadata & Plots); pick another type under *Import as*, or *Skip* it.
+  Table files show the sheet and the **row the column names are on** (found automatically,
+  e.g. under a title block on row 10; click any row number to use it), checks with one-click
+  fixes, a **Key columns** panel and an editable grid (rename a header, ✕ a column, click a
+  cell to edit, *Find & replace*, *⤓ Fixed copy* as TSV / CSV / Excel with FAIRe comment rows
+  kept). Checks include misspelt or wrongly-cased FAIRe terms (`decimalLatitde`,
+  `eventdate` → `eventDate`), blank / duplicate column names, missing sample-ID columns,
+  coordinates out of range, swapped, in degrees-minutes-seconds or with a lost minus sign,
+  Excel serial or unreadable dates, duplicate IDs, values outside the FAIRe drop-down lists,
+  how many rows match the samples already loaded, a missing partner file (e.g. a feature
+  table without its taxonomy) and Kraken2 per-read output dropped instead of a report.
+  Untouched files load exactly as before; fixed ones are rebuilt and loaded as the chosen
+  type. *Show this check: only when something needs a look* skips it for clean files.
+- **Column name rules** (⚙ in the check dialog, or under *Filters → Add data*) — which column
+  names are read as each standard column: `lat` / `latitude` / `lat_dd` → `decimalLatitude`,
+  `long` / `lng` → `decimalLongitude`, `date` → `eventDate`, `depth` → min & max depth,
+  `station` / `site`, `cruise`, `temperature`, `sal`, `lib_id`, feature IDs, Wilderlab
+  UID / TaxID / Count… Add or remove names per field; picking a column by hand in *Key
+  columns* offers to remember it. Rules are saved in the browser and apply to every report.
+- **Metadata & Plots** — every sample's metadata as an editable table plus a dashboard of
+  linked plots (*Table*, *Table + Plots* — stacked or side by side — or *Plots*).
+  *Import metadata…* adds your own columns from CSV / TSV / Excel / JSON or a pasted table
+  (CTD casts, weather, lab results, field notes…). Rows are matched to samples by sample ID
+  (any identifier column; *Loose matching* ignores case and punctuation), station, cruise,
+  collection date or station + date. For date series pick *the nearest row within ± N days*,
+  *rows in the N days up to sampling* (e.g. 3-day rainfall) or *rows within ± N days*, and
+  per column how several rows combine (mean / median / sum / min / max / first). The table
+  edits like a spreadsheet (double-click or just type; Enter / Tab / arrows; Delete clears;
+  paste a block from Excel; Ctrl/⌘+Z undoes), and columns can be added (blank, one value,
+  a formula such as `[temp] * 1.8 + 32` or `if([salinity] < 30, "brackish", "marine")`, or
+  *Bin into classes*), renamed, retyped, hidden, deleted and dragged into a new order (also
+  in *☰ Columns*). Each header shows the column's distribution and how full it is — click it
+  to plot that column. Plot types: scatter (trend line with Pearson r / Spearman ρ), line,
+  bar (grouped / stacked / 100 %, error bars), histogram, box / violin (Kruskal–Wallis),
+  radar, heatmap and correlation matrix (click a cell for that pair's scatter). Axes can be
+  any column, a built-in (cruise, date, month, season, depth class, sample depth…) or an eDNA
+  measure (richness, Shannon, Simpson, evenness, total reads, % reads of one organism or one
+  taxonomic group). Brush a scatter or click a bar / box / cell to select samples: the
+  selection lights up in the table and every plot and can be tagged as a column, given a
+  value, hidden in all tabs, kept alone or sent to **Contrast** as set A vs the rest. Plots
+  download as SVG / PNG / CSV; the table as CSV / TSV / XLSX or as an upload template. Your
+  columns and edits are written into the samples' metadata — so *Sample grouping*, Depth &
+  Environment and the map popups see them — and are saved in the browser per report file;
+  *Export → Save workspace* carries them to another browser or a colleague.
 - **Data coverage** — the Filters panel (open whenever a report is launched; » or the
   edge tab collapses it) flags samples missing **ASV** reads, and — when the Kraken2 view
   is selected — samples missing **Kraken2** reads, by comparing each project's ASV and
