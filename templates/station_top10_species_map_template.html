@@ -24,6 +24,29 @@
          immediately instead of blocking on these downloads. `defer` preserves
          execution order and guarantees they are all ready before DOMContentLoaded,
          which is when boot() runs. -->
+    <script>
+    // Organism search: commas (or ; or |) separate alternatives, so
+    // "Anchoa, Rhinoptera" matches either. Each part is a plain substring.
+    window.mbonQTerms = function (q) { return String(q || "").split(/[,;|]/).map(function (t) { return t.trim(); }).filter(Boolean); };
+    window.mbonQRx = function (q) {
+      var t = window.mbonQTerms(q); if (!t.length) return null;
+      try { return new RegExp(t.map(function (x) { return x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }).join("|"), "i"); } catch (e) { return null; }
+    };
+    // Same split for word-matching boxes: any part matches when all its words appear.
+    // mbon-mapfix-v1: a station is mappable only with finite, in-range lat/lon.
+    // Numeric strings ("38.3") are coerced in place; anything else is skipped.
+    window.mbonGoodLL = function (s) {
+      if (!s) return false;
+      var la = typeof s.lat === "string" ? parseFloat(s.lat) : s.lat, lo = typeof s.lon === "string" ? parseFloat(s.lon) : s.lon;
+      if (la == null || lo == null || typeof la !== "number" || typeof lo !== "number" || !isFinite(la) || !isFinite(lo) || Math.abs(la) > 90 || Math.abs(lo) > 180) return false;
+      if (s.lat !== la) s.lat = la; if (s.lon !== lo) s.lon = lo;
+      return true;
+    };
+    window.mbonQHit = function (q, hay) {
+      hay = String(hay || "").toLowerCase();
+      return window.mbonQTerms(q).some(function (t) { return t.toLowerCase().split(/\s+/).filter(Boolean).every(function (k) { return hay.indexOf(k) >= 0; }); });
+    };
+    </script>
     <script defer src="https://cdn.jsdelivr.net/npm/d3@7"></script>
     <script defer src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
     <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
@@ -5010,6 +5033,55 @@
             if (activeTab) { var tb = root.querySelector('.mbon-chart-tab[data-tab="' + activeTab + '"]'); if (tb && typeof mbonSwitchChartTab === 'function') { mbonSwitchChartTab(tb); } }
         };
         window.mbonMarkerLayerRef = function () { return mbonMarkerLayer; };
+        // mbon-mapfix-v1: fitBounds options that keep points clear of the panels
+        // drawn over the map (top toolbars, legend, the Timeline along the bottom,
+        // the filter dock), so stations never land underneath them.
+        function mbonFitOpts(base, maxZoom) {
+            var o = { paddingTopLeft: [base, base], paddingBottomRight: [base, base], maxZoom: maxZoom };
+            var m = mbonMapInstance; if (!m) { return o; }
+            try {
+                var c = m.getContainer().getBoundingClientRect(); if (!c.width || !c.height) { return o; }
+                var top = base, bottom = base, right = base, left = base, lowest = c.bottom;
+                var vis = function (el) {
+                    if (!el || el.hidden) { return null; }
+                    var r = el.getBoundingClientRect();
+                    return (r.width && r.height && r.bottom > c.top && r.top < c.bottom && r.right > c.left && r.left < c.right) ? r : null;
+                };
+                Array.prototype.forEach.call(m.getContainer().querySelectorAll('.leaflet-top .leaflet-control'), function (el) {
+                    var r = vis(el); if (r && r.bottom - c.top < c.height * 0.4) { top = Math.max(top, r.bottom - c.top + 12); }
+                });
+                var tl = vis(document.getElementById('mbontl')); if (tl) { lowest = Math.min(lowest, tl.top); }
+                Array.prototype.forEach.call(m.getContainer().querySelectorAll('.leaflet-bottom .leaflet-control'), function (el) {
+                    var r = vis(el); if (r && r.height > 50 && c.bottom - r.top < c.height * 0.5) { lowest = Math.min(lowest, r.top); }
+                });
+                bottom = Math.max(bottom, c.bottom - lowest + 12);
+                var fd = document.getElementById('mbon-filter-dock'), fr = fd && fd.classList.contains('open') ? vis(fd) : null;
+                if (fr && fr.left > c.left + c.width * 0.4) { right = Math.max(right, c.right - fr.left + 12); }
+                if (c.height - top - bottom < 120) { var k = Math.max(0, c.height - 120) / Math.max(1, top + bottom); top *= k; bottom *= k; }
+                if (c.width - left - right < 160) { var kw = Math.max(0, c.width - 160) / Math.max(1, left + right); left *= kw; right *= kw; }
+                o.paddingTopLeft = [left, top]; o.paddingBottomRight = [right, bottom];
+            } catch (e) { /* even padding */ }
+            return o;
+        }
+        window.mbonFitOpts = mbonFitOpts;
+        // Message over the map when the current view has nothing to place on it.
+        function mbonMapEmptyNotice(n) {
+            var m = mbonMapInstance; if (!m) { return; }
+            var host = m.getContainer(), box = host.querySelector('.mbon-map-empty'), info = null;
+            if (!n && typeof window.mbonMapEmptyInfo === 'function') { try { info = window.mbonMapEmptyInfo(); } catch (e) { console.error(e); } }
+            if (!info) { if (box) { box.remove(); } return; }
+            if (!box) {
+                box = document.createElement('div'); box.className = 'mbon-map-empty'; box.setAttribute('role', 'status');
+                host.appendChild(box);
+                L.DomEvent.disableClickPropagation(box); L.DomEvent.disableScrollPropagation(box);
+                box.addEventListener('click', function (e) {
+                    var a = e.target.closest('[data-me]'); if (!a) { return; }
+                    if (a.getAttribute('data-me') === 'x') { box.remove(); return; }
+                    if (typeof window.mbonMapEmptyAct === 'function') { window.mbonMapEmptyAct(a.getAttribute('data-me')); }
+                });
+            }
+            box.innerHTML = info;
+        }
         function mbonRenderMarkers(keepView) {
             if (!mbonMapInstance) { return; }
             var map = mbonMapInstance;
@@ -5037,6 +5109,7 @@
             for (var index = 0; index < stations.length; index++) {
                 var station = stations[index];
                 if (mbonOnly && !mbonStationHas(station, mbonOnly.species)) { continue; }
+                if (window.mbonGoodLL && !window.mbonGoodLL(station)) { continue; }   // mbon-mapfix-v1
                 var sty = MO ? MO.markerStyle(station, index) : null;
                 var marker = L.circleMarker([station.lat, station.lon], {
                     bubblingMouseEvents: true,
@@ -5063,9 +5136,6 @@
                     mk.on('click', function () { mbonShowStationDock(st, idx); });
                 })(marker, station, index);
             }
-            if (bounds.length >= 1 && !keepView) {
-                try { map.fitBounds(bounds, { padding: [40, 40], maxZoom: 12 }); } catch (e) {}
-            }
             if (MO) { try { MO.afterRender(mbonStationMarkers); } catch (e) { console.error(e); } }
             mbonWireMapOverlay();
             mbonSyncOnlyChip();
@@ -5077,6 +5147,11 @@
             // the station dots hidden while that view is open.
             if (window.MBONOrgMap) { try { window.MBONOrgMap.refresh(); } catch (e) { console.error(e); } }
             if (window.MBONTime) { try { window.MBONTime.refresh(); } catch (e) { console.error(e); } }
+            // mbon-mapfix-v1: fit last, once the Timeline exists, and around the overlays
+            if (bounds.length >= 1 && !keepView) {
+                try { map.invalidateSize(); map.fitBounds(bounds, mbonFitOpts(40, 12)); } catch (e) {}
+            }
+            mbonMapEmptyNotice(bounds.length);
         }
 
         // Clicking a cluster opens a compact popup listing every station folded
@@ -5206,7 +5281,7 @@
                         .map(function (st) { return [st.lat, st.lon]; });
                     try {
                         if (b.length === 1) { mbonMapInstance.setView(b[0], Math.max(mbonMapInstance.getZoom(), 9), { animate: true }); }
-                        else if (b.length) { mbonMapInstance.fitBounds(b, { padding: [60, 60], maxZoom: 11 }); }
+                        else if (b.length) { mbonMapInstance.fitBounds(b, mbonFitOpts(60, 11)); }
                     } catch (e) {}
                 }
             }
@@ -5864,7 +5939,7 @@
   function stationMatches(st, f) {
     if (!f.q && !f.group) return true;
     var rx = null;
-    if (f.q) { try { rx = new RegExp(f.q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i'); } catch (e) { rx = null; } }
+    if (f.q) rx = window.mbonQRx(f.q);
     return (st.rows || []).some(function (r) {
       if (f.group && r.group !== f.group) return false;
       return !rx || rx.test(r.species || '') || rx.test(r.group || '');
@@ -6212,8 +6287,8 @@
     map.on('zoomend', function () { setTimeout(function () { updateLabels(); updatePies(); }, 320); });
   }
   function fitStations() {
-    var b = stations().filter(function (s) { return s.lat != null && s.lon != null; }).map(function (s) { return [s.lat, s.lon]; });
-    if (b.length && _map) _map.fitBounds(b, { padding: [40, 40], maxZoom: 12 });
+    var b = stations().filter(function (s) { return window.mbonGoodLL ? window.mbonGoodLL(s) : (s.lat != null && s.lon != null); }).map(function (s) { return [s.lat, s.lon]; });
+    if (b.length && _map) _map.fitBounds(b, window.mbonFitOpts ? window.mbonFitOpts(40, 12) : { padding: [40, 40], maxZoom: 12 });
   }
 
   /* ── PNG export ───────────────────────────────────────────────────────── */
@@ -10618,7 +10693,7 @@
     var run = getActiveRun();
     // the map alone also honours the timeline's date window
     var mrun = (window.MBONTime && window.MBONTime.active()) ? applySampleVisibility(run, window.MBONTime.outside) : run;
-    window.mbonData.stations = mrun.stations || [];
+    window.mbonData.stations = (mrun.stations || []).filter(function (s) { return window.mbonGoodLL(s); });   // mbon-mapfix-v1
     if (!window.mbonData.map) window.mbonData.map = {};
     var kcs = mbonActiveKindClasses();
     var kindHtml = kcs.length ? (" · " + (kcs.length > 1
@@ -10772,7 +10847,7 @@
     // it never hides bars or collapses the heatmap).
     function xsApplyUnifiedFilters(rows, N, opts) {
         opts = opts || {};
-        var rx = xsState.q ? new RegExp(xsState.q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i") : null;
+        var rx = window.mbonQRx(xsState.q);
         var occ = opts.skipOcc ? null : (xsState.occSel || null);
         var heat = opts.skipHeat ? null : (xsState.heatSel || null);
         var selectedSpecies = opts.skipSpecies ? "" : (xsState.selectedSpecies || "");
@@ -12040,7 +12115,7 @@
   var EXP_LEGEND_PAGE_SIZE = 5;
 
   function expRegex() {
-    return expState.search ? new RegExp(expState.search.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i") : null;
+    return window.mbonQRx(expState.search);
   }
   function expSamplesForRun(run) {
     var set = {};
@@ -12476,7 +12551,7 @@
   }
   function th(k, label) { return '<th data-k="' + k + '">' + label + "</th>"; }
   function tblFilter(species, group, target) {
-    var rx = tblState.q ? new RegExp(tblState.q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i") : null;
+    var rx = window.mbonQRx(tblState.q);
     if (tblState.group && group !== tblState.group) return false;
     if (rx && !(rx.test(species) || rx.test(group || "") || rx.test(target || ""))) return false;
     return true;
@@ -13971,7 +14046,7 @@
     mbonRecordUpload({ file: fileName, type: "ASV report", overwritten: overwritten, runs: runLabels,
       added: rest.length, runId: addedRun ? addedRun.id : null });
     MBON.method = mbonRunKindClass(newRun);
-    var focus = addedRun ? addedRun.id : (runLabels.length === 1 ? Object.keys(touched)[0] : "__all__");
+    var focus = addedRun ? mbonFocusNew([addedRun], addedRun.id) : (runLabels.length === 1 ? Object.keys(touched)[0] : "__all__");
     mbonRefreshAfterDataChange(focus);
     mbonToast(plan.matches.length ? "ASV data overwritten" : "ASV data imported",
       fileName + " — " + (plan.matches.length ? "overwrote " + plan.matches.length + " sample(s) in " + runLabels.join(", ") : "") +
@@ -14150,6 +14225,26 @@
     el.querySelector('[data-act="reset"]').addEventListener("click", mbonConfirmReset);
   }
 
+  // mbon-mapfix-v1: a newly added layer with nothing to place on the map is shown
+  // together with everything else (not alone on an empty map), with a toast saying why.
+  function mbonRunHasMapPoints(r) { return !!r && (r.stations || []).some(function (s) { return window.mbonGoodLL(s); }); }
+  function mbonRunSampleCount(r) {   // some uploads keep samples only as per-taxon read columns
+    if (!r) return 0;
+    if ((r.samples || []).length) return r.samples.length;
+    var ids = {}; (r.taxa || []).forEach(function (t) { Object.keys(t.perSample || {}).forEach(function (k) { ids[k] = 1; }); });
+    return Object.keys(ids).length;
+  }
+  function mbonFocusNew(runs, wanted) {
+    runs = (runs || []).filter(Boolean);
+    if (!runs.length || runs.some(mbonRunHasMapPoints)) return wanted;
+    var n = runs.reduce(function (a, r) { return a + mbonRunSampleCount(r); }, 0);
+    var warn = runs.map(function (r) { return r.warning; }).filter(Boolean)[0];
+    mbonToast("Added, but nothing to map",
+      runs.map(function (r) { return "\u201c" + String(r.label || r.id).replace(/^\u2191\s*/, "") + "\u201d"; }).join(", ") + " \u2014 " + fmt(n) +
+      " sample(s) have no latitude/longitude, so the map keeps showing all runs. They\u2019re in the Cross-Sample, Explore and Data Table tabs." +
+      (warn ? " " + warn : " Add coordinates in the Metadata tab to map them."), "warn");
+    return "__all__";
+  }
   function addRun(run) {
     mbonEnsureSnapshot();   // mbon-perf-v1
     run = normRun(run, run.id);
@@ -14158,9 +14253,9 @@
     var gset = {}; MBON.runs.forEach(function (r) { (r.taxa || []).forEach(function (t) { gset[t.group || "Unknown"] = 1; }); });
     buildGroupScale(Object.keys(gset));
     MBON.method = mbonRunKindClass(run);   // show the method that was just added
-    MBON.activeRunId = run.id;
-    populateRunSelect(); $("#mbon-run-select").value = run.id;
-    onRunChange(run.id);
+    MBON.activeRunId = mbonFocusNew([run], run.id);
+    populateRunSelect(); $("#mbon-run-select").value = MBON.activeRunId;
+    onRunChange(MBON.activeRunId);
     renderSourceList();
   }
 
@@ -15165,9 +15260,8 @@
   }
   function ocToks(q) { return String(q || "").toLowerCase().split(/\s+/).filter(Boolean); }
   function ocPatHit(t) {
-    var toks = ocToks(OC.pat); if (!toks.length) return false;
-    var hay = ((t.species || "") + " " + (t.group || "") + " " + (t.commonName || "")).toLowerCase();
-    return toks.every(function (k) { return hay.indexOf(k) >= 0; });
+    if (!ocToks(OC.pat).length) return false;
+    return window.mbonQHit(OC.pat, (t.species || "") + " " + (t.group || "") + " " + (t.commonName || ""));
   }
   function ocDrop(run, test) {
     var drop = {}, any = false;
@@ -15393,11 +15487,10 @@
     var list = (OC.stats && OC.stats.list) || [], toks = ocToks(OC.q);
     var orgs = list.filter(function (o) {
       if (!toks.length) return true;
-      var hay = (o.name + " " + o.common + " " + o.group).toLowerCase();
-      return toks.every(function (k) { return hay.indexOf(k) >= 0; });
+      return window.mbonQHit(OC.q, o.name + " " + o.common + " " + o.group);
     }).sort(function (a, b) { return b.reads - a.reads || a.name.localeCompare(b.name); });
     var gm = {}; list.forEach(function (o) { var g = gm[o.group] = gm[o.group] || { group: o.group, n: 0, reads: 0 }; g.n++; g.reads += o.reads; });
-    var groups = toks.length ? Object.keys(gm).filter(function (g) { var l = g.toLowerCase(); return toks.every(function (k) { return l.indexOf(k) >= 0; }); }).map(function (g) { return gm[g]; }) : [];
+    var groups = toks.length ? Object.keys(gm).filter(function (g) { var l = g.toLowerCase(); return window.mbonQHit(OC.q, l); }).map(function (g) { return gm[g]; }) : [];
     return { orgs: orgs, groups: groups, gm: gm };
   }
   function ocRowHtml(kind, key, o, nS) {
@@ -15521,7 +15614,7 @@
         '<div class="sg-nm"><span class="sg-name">' + (kind === "g" ? "All " : "") + '<span>' + esc(key) + '</span>' + '</span><span class="sg-sub" data-mbi-skip>' + (o.common ? esc(o.common) + " · " : "") + sub + '</span></div>' +
         sgBtns(kind, key, st) + '</div>';
     });
-    if (!rows.length) h += '<div class="sg-empty">No organism or group matches “' + esc(q) + '”.</div>';
+    if (!rows.length) h += '<div class="sg-empty">No organism or group matches “' + esc(q) + '”. Separate several with commas.</div>';
     if (n > 10) h += '<div class="sg-f"><span>Showing 10 of ' + n + '</span><a data-sgb="win">See all in the Organisms window</a></div>';
     else h += '<div class="sg-f"><span>↑↓ choose · Enter = only this · Esc closes</span></div>';
     SG.rows = rows;
@@ -17014,7 +17107,9 @@
       fmt(added.reduce(function (n, r) { return n + r.taxa.length; }, 0)) + " taxa · now showing " + J.pid;
     var pid = J.pid;
     MBON.method = "ode";
-    odexSetProject(pid, { runId: added.length === 1 ? added[0].id : "__all__", quiet: true });
+    var odeFocus = mbonFocusNew(added, added.length === 1 ? added[0].id : "__all__");   // mbon-mapfix-v1
+    if (added.length && !added.some(mbonRunHasMapPoints)) pid = null;
+    odexSetProject(pid, { runId: odeFocus, quiet: true });
     renderSourceList();
     odexRenderImportIfOpen(); odexHidePill();
     var warn = added.filter(function (r) { return r.warning; });
@@ -17150,6 +17245,33 @@
     odexPaintSwitcher();
   }
   window.mbonSetProject = function (k) { odexSetProject(k); };
+  // mbon-mapfix-v1: text + actions for the notice shown when the map has no points
+  window.mbonMapEmptyInfo = function () {
+    var run = getActiveRun(); if (!run) return null;
+    var nSamp = mbonRunSampleCount(run), nSt = (run.stations || []).length;
+    var nOk = (run.stations || []).filter(function (s) { return window.mbonGoodLL(s); }).length;
+    var anyElse = MBON.runs.some(mbonRunHasMapPoints) && (MBON.activeRunId !== "__all__" || MBON.projectFilter || !runsForMethod().some(mbonRunHasMapPoints));
+    var why;
+    if (!nSamp && !(run.taxa || []).length) why = "Nothing is loaded for this selection.";
+    else if (nOk > 0 && window.MBONTime && window.MBONTime.active()) why = "No samples fall inside the Timeline\u2019s date window \u2014 widen it, or click <b>All</b> on the Timeline.";
+    else if (nOk > 0) why = "No station in this view matches the current organism filter.";
+    else why = "<b>" + esc(String(run.label || "This selection").replace(/^\u2191\s*/, "")) + "</b> has " + fmt(nSamp) + " sample(s), but " +
+      (nSt ? "their coordinates aren\u2019t valid latitude/longitude" : "none of them have latitude/longitude") +
+      ", so nothing can be placed on the map. They\u2019re still in the Cross-Sample, Explore and Data Table tabs." +
+      (run.warning ? '<div class="me-w">' + esc(run.warning) + "</div>" : "");
+    return '<div class="me-t">Nothing to show on the map</div><div class="me-b">' + why + '</div><div class="me-a">' +
+      (anyElse ? '<button type="button" data-me="all" class="pri">Show all runs</button>' : "") +
+      (nOk ? "" : '<button type="button" data-me="meta">Add coordinates (Metadata)</button>') +
+      '<button type="button" data-me="x">Dismiss</button></div>';
+  };
+  window.mbonMapEmptyAct = function (k) {
+    if (k === "meta") { activatePane("meta"); return; }
+    if (k !== "all") return;
+    if (!MBON.runs.some(function (r) { return mbonRunKindClass(r) === MBON.method && mbonRunHasMapPoints(r); })) {
+      var r0 = MBON.runs.filter(mbonRunHasMapPoints)[0]; if (r0) MBON.method = mbonRunKindClass(r0);
+    }
+    odexSetProject(null, { runId: "__all__" });
+  };
   function odexTransition() {
     var content = document.querySelector(".mbon-content");
     if (content) { content.classList.remove("odex-swap"); void content.offsetWidth; content.classList.add("odex-swap");
@@ -17168,14 +17290,14 @@
   }
   function odexFlyToView() {
     var m = mbonMapInstance; if (!m) return;
-    var pts = (window.mbonData.stations || []).filter(function (s) { return s && s.lat != null && s.lon != null; }).map(function (s) { return [s.lat, s.lon]; });
+    var pts = (window.mbonData.stations || []).filter(function (s) { return window.mbonGoodLL(s); }).map(function (s) { return [s.lat, s.lon]; });
     if (!pts.length) return;
     try {
       m.invalidateSize();
       var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      if (pts.length === 1) { if (reduce) m.setView(pts[0], 9); else m.flyTo(pts[0], 9, { duration: 1.0 }); }
-      else if (reduce) m.fitBounds(pts, { padding: [40, 40], maxZoom: 11 });
-      else m.flyToBounds(pts, { padding: [40, 40], maxZoom: 11, duration: 1.1 });
+      var fo = window.mbonFitOpts ? window.mbonFitOpts(40, pts.length === 1 ? 9 : 11) : { padding: [40, 40], maxZoom: 11 };   // mbon-mapfix-v1
+      if (reduce) m.fitBounds(pts, fo);
+      else m.flyToBounds(pts, Object.assign({ duration: pts.length === 1 ? 1.0 : 1.1 }, fo));
     } catch (e) { /* ignore */ }
   }
   function odexSwitcherLabel() {
@@ -18362,7 +18484,8 @@
     J.state = "done"; J.run = run; J.replaced = res.replaced; J.overlaps = res.overlaps; J.finished = Date.now();
     J.message = run.samples.length + " samples · " + run.stations.length + " stations · " + run.taxa.length + " species · now showing " + J.project;
     MBON.method = "asv";
-    odexSetProject(J.project, { runId: run.id, quiet: true });
+    var wlFocus = mbonFocusNew([run], run.id);   // mbon-mapfix-v1
+    odexSetProject(wlFocus === "__all__" ? null : J.project, { runId: wlFocus, quiet: true });
     renderSourceList();
     wlxPaintImport(true);
     mbonToast("Wilderlab import complete", run.label + " — " + run.samples.length + " samples, " + run.taxa.length + " species" +
@@ -21125,7 +21248,7 @@
     var it = W.sel.filter(function (x) { return keyOf(x) === k; })[0];
     if (!it) return;
     var b = seriesOf(C, it).pts.filter(function (s) { return s.reads > 0; }).map(function (s) { return [s.p.lat, s.p.lon]; });
-    if (b.length) { try { m.fitBounds(b, { padding: [60, 60], maxZoom: 11 }); } catch (e) { /* ignore */ } }
+    if (b.length) { try { m.fitBounds(b, window.mbonFitOpts ? window.mbonFitOpts(60, 11) : { padding: [60, 60], maxZoom: 11 }); } catch (e) { /* ignore */ } }
   }
 
   // ------------------------------------------------------------ organism details (left panel)
@@ -21343,7 +21466,7 @@
     var m = map(), C = lastCalc;
     if (!m || !C || !F.it) return;
     var b = seriesOf(C, F.it).pts.filter(function (s) { return s.reads > 0; }).map(function (s) { return [s.p.lat, s.p.lon]; });
-    if (b.length) { try { m.fitBounds(b, { padding: [60, 60], maxZoom: 11 }); } catch (e) { /* ignore */ } }
+    if (b.length) { try { m.fitBounds(b, window.mbonFitOpts ? window.mbonFitOpts(60, 11) : { padding: [60, 60], maxZoom: 11 }); } catch (e) { /* ignore */ } }
   }
   // Organisms panel / regions bar move right of the left panel while it is open.
   function layoutBar() {
@@ -21493,6 +21616,17 @@
      scrolled and zoomed, with play / pause / stop. Only the map is filtered:
      samples whose collection date falls outside the window are left out of the
      station dots, the station panel and the organism markers. -->
+<style id="mbon-mapfix-css">
+    /* mbon-mapfix-v1 */
+    .mbon-map-empty { position:absolute; z-index:1000; left:50%; top:42%; transform:translate(-50%,-50%); max-width:min(460px, 80%);
+      background:rgba(255,255,255,.97); border:1px solid #cfd9e6; border-radius:10px; box-shadow:0 6px 22px rgba(4,82,125,.18);
+      padding:.8rem 1rem; font-size:.85rem; color:#37474f; line-height:1.4; }
+    .mbon-map-empty .me-t { font-weight:700; color:#04527d; margin-bottom:.3rem; }
+    .mbon-map-empty .me-w { margin-top:.4rem; color:#8a5a00; font-size:.8rem; }
+    .mbon-map-empty .me-a { display:flex; gap:.4rem; flex-wrap:wrap; margin-top:.6rem; }
+    .mbon-map-empty button { font:inherit; font-size:.78rem; padding:.3rem .65rem; border:1px solid #cdd9e3; border-radius:7px; background:#fff; color:#04527d; cursor:pointer; }
+    .mbon-map-empty button.pri { background:var(--mbon-ocean,#0b6fb5); border-color:var(--mbon-ocean,#0b6fb5); color:#fff; }
+</style>
 <style id="mbon-timeline-css">
     #mbontl { position:absolute; z-index:1090; left:10px; right:calc(10px + var(--mbon-fd-pad, 0px)); bottom:26px; background:rgba(255,255,255,.97); border:1px solid #cfd9e6; border-radius:10px; box-shadow:0 6px 22px rgba(20,40,65,.2); font-size:.74rem; color:#1b2631; user-select:none; }
     #mbontl[hidden] { display:none; }
